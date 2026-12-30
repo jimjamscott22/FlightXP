@@ -5,6 +5,7 @@ extends RefCounted
 var sim := Simulation.new()
 var referee := Referee.new()
 var scorekeeper := Scorekeeper.new()
+var instructor := Instructor.new()
 var mission: Dictionary = {}
 var finished := false
 var outcome: Dictionary = {}
@@ -16,8 +17,9 @@ var _ends_from := ""
 var _was_running := false
 
 
-func start(new_mission: Dictionary, rng_seed: int) -> void:
+func start(new_mission: Dictionary, rng_seed: int, help := Instructor.Help.COACH) -> void:
 	mission = new_mission
+	instructor.help = help
 	rng.seed = rng_seed
 	sim.reset(mission.start)
 	# Conditions keep timers, so every attempt loads its own copies.
@@ -29,14 +31,18 @@ func start(new_mission: Dictionary, rng_seed: int) -> void:
 	_ends_from = mission.get("ends_from_phase", mission.phases[0])
 	_was_running = sim.state.engine_running
 	referee.setup(_phases, sim.state)
+	instructor.react([], referee)
 
 
 func advance(delta: float) -> void:
 	if finished:
 		return
+	if instructor.wants_pause:
+		_wait_for_player()
+		return
 	for i in sim.ticks_due(delta):
 		_tick()
-		if finished:
+		if finished or instructor.wants_pause:
 			return
 
 
@@ -48,8 +54,25 @@ func end_now() -> void:
 
 func _tick() -> void:
 	sim.tick()
-	scorekeeper.note(referee.update(sim.state, sim.take_looks(), Simulation.TICK))
+	_pass_on(referee.update(sim.state, sim.take_looks(), Simulation.TICK))
 	_notice_engine()
+	_check_for_end()
+
+
+## The clock is stopped, but the controls still move and caught steps can be fixed.
+func _wait_for_player() -> void:
+	_pass_on(referee.recheck(sim.state, sim.take_looks()))
+	_check_for_end()
+
+
+func _pass_on(findings: Array[Dictionary]) -> void:
+	scorekeeper.note(findings)
+	instructor.react(findings, referee)
+
+
+func _check_for_end() -> void:
+	if instructor.wants_pause:
+		return
 	if referee.current_phase() == null or _mission_ends():
 		_finish("")
 

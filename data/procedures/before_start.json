@@ -7,6 +7,8 @@
     "op": "==",
     "value": true
   },
+  "next_text": "Pre-start checks done. Turn on the master switch.",
+  "next_control": "master",
   "steps": [
     {
       "id": "parking_brake_set",

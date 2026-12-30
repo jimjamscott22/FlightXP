@@ -34,7 +34,7 @@
       "id": "flaps_up",
       "text": "Flaps: up",
       "kind": "do",
-      "control": "flaps_deg",
+      "control": "flaps_lever",
       "when": {
         "key": "flaps_deg",
         "op": "<=",

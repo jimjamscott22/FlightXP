@@ -18,6 +18,8 @@ var title := ""
 var ordered := false
 var ends_when: Condition
 var ends_when_complete := false
+var next_text := ""  ## what to do once every step is done
+var next_control := ""
 var starts_when: Condition
 var skip_if: Condition
 var steps: Array[Step] = []

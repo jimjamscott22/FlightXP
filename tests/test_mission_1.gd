@@ -6,7 +6,7 @@ func _start() -> MissionRunner:
 	var mission := loader.load_mission("res://data/missions/1_wake_her_up.json")
 	check(loader.errors.is_empty(), "loads: %s" % [loader.errors])
 	var runner := MissionRunner.new()
-	runner.start(mission, 1)
+	runner.start(mission, 1, Instructor.Help.QUIET)
 	return runner
 
 

@@ -21,6 +21,10 @@ func load_procedure(path: String) -> Procedure:
 	procedure.ends_when = _condition(data, "ends_when", file)
 	procedure.starts_when = _condition(data, "starts_when", file)
 	procedure.skip_if = _condition(data, "skip_if", file)
+	procedure.next_text = data.get("next_text", "")
+	procedure.next_control = data.get("next_control", "")
+	if procedure.next_control != "" and not AirplaneState.has_key(procedure.next_control):
+		errors.append("%s: unknown next_control '%s'" % [file, procedure.next_control])
 	procedure.targets.assign(data.get("targets", []))
 	if procedure.ends_when == null and not procedure.ends_when_complete:
 		errors.append("%s: needs 'ends_when' or 'ends_when_complete'" % file)
