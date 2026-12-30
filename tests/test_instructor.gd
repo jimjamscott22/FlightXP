@@ -107,6 +107,7 @@ func test_catches_at_the_very_end() -> void:
 	runner.advance(0.2)
 	pilot.fly_phase(runner)
 	check(runner.instructor.wants_pause and not runner.finished, "waits for the player")
+	check(runner.instructor.needs_look, "the first fix is a look")
 	runner.sim.look("fuel_selector")
 	runner.advance(0.1)
 	check(runner.referee.results["before_takeoff/selector_check"] == "fixed", "looking works while paused")
@@ -169,6 +170,7 @@ func test_wrong_look_is_explained() -> void:
 	runner.sim.look("oil_pressure_psi")
 	runner.advance(0.1)
 	check(runner.instructor.notice != "", "says it isn't there yet")
+	check(not runner.instructor.needs_look, "the next step is a move")
 	done()
 
 

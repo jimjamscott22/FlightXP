@@ -14,6 +14,7 @@ var reason := ""
 var highlight := ""  ## the control or gauge to point at, or empty
 var notice := ""  ## a short aside, such as "not yet"
 var wants_pause := false
+var needs_look := false  ## the fix is to check something, not move it
 
 var _open: Array[Dictionary] = []  ## critical misses still worth mentioning
 var _notice_until := 0.0
@@ -52,6 +53,7 @@ func _choose_words(referee: Referee) -> void:
 	caption = ""
 	reason = ""
 	highlight = ""
+	needs_look = false
 	wants_pause = help == Help.COACH and not _open.is_empty()
 	if not _open.is_empty():
 		var step: Procedure.Step = _open[0].step
@@ -59,6 +61,7 @@ func _choose_words(referee: Referee) -> void:
 		if wants_pause:
 			reason = step.why
 			highlight = step.control
+			needs_look = step.kind == "look"
 		return
 	if help != Help.COACH or referee.current_phase() == null:
 		return
@@ -67,6 +70,7 @@ func _choose_words(referee: Referee) -> void:
 		caption = next.text
 		reason = next.why
 		highlight = next.control
+		needs_look = next.kind == "look"
 	else:
 		caption = referee.current_phase().next_text
 		highlight = referee.current_phase().next_control
