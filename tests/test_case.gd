@@ -21,3 +21,21 @@ func near(actual: float, expected: float, tolerance: float, message: String) -> 
 
 func done() -> void:
 	finished = true
+
+
+## Starts the engine by the book.
+func start_engine(sim: Simulation) -> void:
+	sim.command("fuel_shutoff_in", true)
+	sim.command("fuel_selector", "BOTH")
+	sim.command("master", true)
+	sim.command("throttle", 0.1)
+	sim.command("fuel_pump", true)
+	sim.command("mixture", 1.0)
+	sim.run_for(4.0)
+	sim.command("mixture", 0.0)
+	sim.command("fuel_pump", false)
+	sim.command("ignition", "START")
+	sim.run_for(1.5)
+	sim.command("mixture", 1.0)
+	sim.command("ignition", "BOTH")
+	sim.run_for(2.0)

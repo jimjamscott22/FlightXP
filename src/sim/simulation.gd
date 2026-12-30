@@ -8,6 +8,7 @@ const MAX_CATCH_UP := 0.25
 var state := AirplaneState.new()
 var time := 0.0
 
+var _systems := Systems.new()
 var _backlog := 0.0
 var _looks: Array[String] = []
 
@@ -48,6 +49,12 @@ func take_looks() -> Array[String]:
 
 func tick() -> void:
 	time += TICK
+	_systems.step(state, TICK)
+
+
+func run_for(seconds: float) -> void:
+	for i in roundi(seconds / TICK):
+		tick()
 
 
 ## Runs as many ticks as fit in delta. Long hitches are dropped, not replayed.
