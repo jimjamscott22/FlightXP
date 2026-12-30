@@ -93,18 +93,20 @@ func _notice_engine() -> void:
 	if _was_running and not state.engine_running:
 		var phase := referee.current_phase()
 		if phase == null or phase.id != "shutdown":
-			scorekeeper.note_event(referee.time, "The engine quit.", _why_it_quit(state))
+			var why := _why_it_quit(state)
+			scorekeeper.note_event(referee.time, "The engine quit.", why)
+			instructor.announce("The engine quit. " + why, referee)
 	_was_running = state.engine_running
 
 
 func _why_it_quit(state: AirplaneState) -> String:
 	if state.ignition == "OFF":
 		return "The key was turned off, which cuts the spark."
-	if state.mixture < 0.5:
-		return "The mixture was too lean to keep it running."
-	if not state.fuel_shutoff_in:
+	if state.line_fuel <= 0.0 and not state.fuel_shutoff_in:
 		return "It used up the fuel in the lines, and the shutoff was keeping more from arriving."
-	return "The selected tank ran dry."
+	if state.line_fuel <= 0.0:
+		return "The selected tank ran dry."
+	return "The mixture was too lean to keep it running."
 
 
 func _finish(crash_reason: String) -> void:

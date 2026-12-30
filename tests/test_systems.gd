@@ -117,7 +117,9 @@ func test_catch_needs_mixture() -> void:
 	_crank(sim, 1.5)
 	check(sim.state.engine_running, "caught")
 	sim.command("ignition", "BOTH")
-	sim.run_for(3.5)
+	sim.run_for(5.0)
+	check(sim.state.engine_running, "a person gets a few seconds")
+	sim.run_for(1.5)
 	check(not sim.state.engine_running, "died without mixture")
 	done()
 

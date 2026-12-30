@@ -80,14 +80,18 @@ func _notification(what: int) -> void:
 
 func _show_instructor() -> void:
 	var instructor := runner.instructor
-	_speech.visible = instructor.caption != "" or instructor.notice != ""
-	_caption.text = instructor.notice if instructor.notice != "" else instructor.caption
+	var aside := instructor.notice
+	_speech.visible = instructor.caption != "" or aside != ""
+	_caption.text = instructor.caption if instructor.caption != "" else aside
 	_reason.text = instructor.reason
 	if instructor.needs_look:
 		var gauge := panel.widget_for(instructor.highlight) is Gauge
 		_reason.text = ("Click the glowing gauge to check it. " if gauge
 				else "Click the name on the glowing control to check it. ") + instructor.reason
-	_reason.visible = instructor.reason != "" and instructor.notice == ""
+	if aside != "" and instructor.caption != "":
+		_reason.text = aside
+	_reason.add_theme_color_override("font_color", Look.YELLOW if aside != "" else Look.MUTED)
+	_reason.visible = _reason.text != "" and instructor.caption != ""
 	if instructor.wants_pause and not _continue.visible:
 		panel.release_held()
 	_continue.visible = instructor.wants_pause

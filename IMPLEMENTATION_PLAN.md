@@ -104,15 +104,15 @@ godot --headless -s tests/run_tests.gd -- referee   # files whose name contains 
 - Events: `lined_up`, `cleared_runway`, `touchdown_count`, `broken_up`
 - Not available to conditions: `position`, `velocity`, `basis`, `angular_velocity`, and engine internals
 
-- [ ] **Step 1: Create the project.** Main scene `src/ui/main.tscn` (an empty `Control` for now), window 1280 × 720 with stretch mode `canvas_items`, aspect `expand`.
+- [x] **Step 1: Create the project.** Main scene `src/ui/main.tscn` (an empty `Control` for now), window 1280 × 720 with stretch mode `canvas_items`, aspect `expand`.
 
-- [ ] **Step 2: Write the runner.** `run_tests.gd` extends `SceneTree` and works in `_initialize()`. It runs every `test_*` method on a new instance of each `tests/test_*.gd` file (skipping `test_case.gd`), reads the filter from `OS.get_cmdline_user_args()`, and calls `quit(1)` on any failure.
+- [x] **Step 2: Write the runner.** `run_tests.gd` extends `SceneTree` and works in `_initialize()`. It runs every `test_*` method on a new instance of each `tests/test_*.gd` file (skipping `test_case.gd`), reads the filter from `OS.get_cmdline_user_args()`, and calls `quit(1)` on any failure.
 
   GDScript runtime errors abandon a function without failing the process, so **every test must end with `done()`, and the runner fails any test that didn't reach it.** A file that doesn't load, or a filter that matches nothing, is also a failure.
 
-- [ ] **Step 3: Prove the runner can fail.** Temporarily add one test with `check(false, "x")` and one that calls a method on `null`. Expected: both reported as failed, exit code 1. Remove them.
+- [x] **Step 3: Prove the runner can fail.** Temporarily add one test with `check(false, "x")` and one that calls a method on `null`. Expected: both reported as failed, exit code 1. Remove them.
 
-- [ ] **Step 4: Write the failing tests** in `tests/test_simulation.gd`
+- [x] **Step 4: Write the failing tests** in `tests/test_simulation.gd`
 
 ```gdscript
 func test_command_sets_a_control():
@@ -142,10 +142,10 @@ func test_a_long_hitch_is_dropped():
 	done()
 ```
 
-- [ ] **Step 5: Run the tests.** Expected: these four fail.
-- [ ] **Step 6: Implement `AirplaneState` and `Simulation`.** `advance` accumulates time, caps the accumulator at 0.25 s, and calls `tick()`. For now `tick()` only adds `TICK` to `time`.
-- [ ] **Step 7: Run the tests.** Expected: pass.
-- [ ] **Step 8: Commit** `add project, test runner, and simulation commands`
+- [x] **Step 5: Run the tests.** Expected: these four fail.
+- [x] **Step 6: Implement `AirplaneState` and `Simulation`.** `advance` accumulates time, caps the accumulator at 0.25 s, and calls `tick()`. For now `tick()` only adds `TICK` to `time`.
+- [x] **Step 7: Run the tests.** Expected: pass.
+- [x] **Step 8: Commit** `add project, test runner, and simulation commands`
 
 ---
 
@@ -176,7 +176,7 @@ func test_a_long_hitch_is_dropped():
 
 **Other rules.** Master off: no starter, pump, lights, or flap motion, and fuel gauges read 0. Flaps move at 5° per second. Oil pressure approaches 60 psi (5 s time constant) while running, else 0. Oil temperature approaches 180 °F (120 s) from 60. Vacuum is 5.0 while RPM exceeds 900, else 0. The ammeter reads +5 running with master on, −10 with master on and engine stopped, else 0.
 
-- [ ] **Step 1: Write the failing tests.** Add a shared helper `start_engine(sim)` to `TestCase`: shutoff in, selector BOTH, master on, throttle 0.1, pump on, mixture 1 for 4 s, mixture 0, pump off, START for 1.5 s, mixture 1, key BOTH, then 2 s.
+- [x] **Step 1: Write the failing tests.** Add a shared helper `start_engine(sim)` to `TestCase`: shutoff in, selector BOTH, master on, throttle 0.1, pump on, mixture 1 for 4 s, mixture 0, pump off, START for 1.5 s, mixture 1, key BOTH, then 2 s.
 
 | Test | Assertion |
 |---|---|
@@ -191,10 +191,10 @@ func test_a_long_hitch_is_dropped():
 | `test_master_off_in_flight` | Engine keeps running, gauges read 0, flap lever to 10 leaves `flaps_deg` at 0 |
 | `test_empty_selected_tank` | Selector LEFT with the left tank at 0: engine stops. Set BOTH at 90 knots: running again within 5 s |
 
-- [ ] **Step 2: Run the tests.** Expected: the new tests fail.
-- [ ] **Step 3: Implement `Systems.step`** from the tables, and call it from `Simulation.tick()`.
-- [ ] **Step 4: Run the tests.** Expected: pass.
-- [ ] **Step 5: Commit** `simulate electrics, fuel, and engine`
+- [x] **Step 2: Run the tests.** Expected: the new tests fail.
+- [x] **Step 3: Implement `Systems.step`** from the tables, and call it from `Simulation.tick()`.
+- [x] **Step 4: Run the tests.** Expected: pass.
+- [x] **Step 5: Commit** `simulate electrics, fuel, and engine`
 
 ---
 
@@ -220,7 +220,7 @@ func test_a_long_hitch_is_dropped():
 | `run_up` | ordered; ends when complete, or `lined_up` | `mixture` ≥ 0.95; `rpm` 1700–1900 for 2 s; `ignition` R; look `rpm` while R; `ignition` BOTH; `ignition` L; look `rpm` while L; `ignition` BOTH (critical); look `oil_pressure_psi` 50–90; look `vacuum_inhg` 4.5–5.5; `rpm` ≤ 850; `rpm` 950–1100 for 2 s |
 | `before_takeoff` | any order; ends when `lined_up` | controls free: four steps, one for each of `pitch_input` and `roll_input` at ≥ 0.9 and ≤ −0.9; `trim` between −0.1 and 0.1; look `fuel_selector` BOTH; `flaps_deg` ≤ 1 (hold); `landing_light`; `strobe`; `parking_brake` off (hold) |
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Assertion |
 |---|---|
@@ -231,10 +231,10 @@ func test_a_long_hitch_is_dropped():
 | `test_missing_field_is_reported` | A step without `why`, or a critical step without `catch`, is refused |
 | `test_all_shipped_files_load` | Every file in `data/procedures` loads with no errors, and every `control` is a real key |
 
-- [ ] **Step 2: Run the tests.** Expected: the new tests fail.
-- [ ] **Step 3: Implement the three classes, then write the five data files.** Use `JSON.new().parse()` so `get_error_line()` is available.
-- [ ] **Step 4: Run the tests.** Expected: pass.
-- [ ] **Step 5: Commit** `add checklist files and their loader`
+- [x] **Step 2: Run the tests.** Expected: the new tests fail.
+- [x] **Step 3: Implement the three classes, then write the five data files.** Use `JSON.new().parse()` so `get_error_line()` is available.
+- [x] **Step 4: Run the tests.** Expected: pass.
+- [x] **Step 5: Commit** `add checklist files and their loader`
 
 ---
 
@@ -270,7 +270,7 @@ Update every step's "was satisfied last tick" value on every tick. This is what 
 - If a later phase's `starts_when` is true, end every phase before it and start that one. If a phase's `skip_if` is true when it would begin, drop it from the results.
 - After `open_catch`, a missed step that becomes satisfied within 10 s of simulated time becomes `fixed`.
 
-- [ ] **Step 1: Write the failing tests** with small procedures built in the test
+- [x] **Step 1: Write the failing tests** with small procedures built in the test
 
 | Test | Assertion |
 |---|---|
@@ -285,10 +285,10 @@ Update every step's "was satisfied last tick" value on every tick. This is what 
 | `test_catch_fixed_in_time` | Fixed at 9 s: `fixed`. At 11 s: `missed` |
 | `test_starts_when_jumps_ahead` | Middle phases' steps become `missed` and the later phase is current |
 
-- [ ] **Step 2: Run the tests.** Expected: the new tests fail.
-- [ ] **Step 3: Implement `Referee`.**
-- [ ] **Step 4: Run the tests.** Expected: pass.
-- [ ] **Step 5: Commit** `add the referee`
+- [x] **Step 2: Run the tests.** Expected: the new tests fail.
+- [x] **Step 3: Implement `Referee`.**
+- [x] **Step 4: Run the tests.** Expected: pass.
+- [x] **Step 5: Commit** `add the referee`
 
 ---
 
@@ -307,7 +307,7 @@ Update every step's "was satisfied last tick" value on every tick. This is what 
 
 **Cold start values.** Everything off or 0, with these exceptions: `parking_brake` on, `fuel_selector` RIGHT, `fuel_shutoff_in` false, and both tanks full. This gives a new player real things to fix.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Assertion |
 |---|---|
@@ -320,10 +320,10 @@ Update every step's "was satisfied last tick" value on every tick. This is what 
 | `test_same_seed_same_result` | Two runs give identical outcomes and final RPM |
 | `test_lost_points_add_up` | Points lost across all lines equal 100 minus the unrounded grade, ± 0.01 |
 
-- [ ] **Step 2: Run the tests.** Expected: the new tests fail.
-- [ ] **Step 3: Implement.** Each tick runs in this order: simulation, referee, scorekeeper, mission end check. The scripted pilot acts only through commands, looks, and buttons. For checklists it waits at least 0.2 s between actions.
-- [ ] **Step 4: Run the tests.** Expected: pass.
-- [ ] **Step 5: Commit** `make mission 1 playable by script`
+- [x] **Step 2: Run the tests.** Expected: the new tests fail.
+- [x] **Step 3: Implement.** Each tick runs in this order: simulation, referee, scorekeeper, mission end check. The scripted pilot acts only through commands, looks, and buttons. For checklists it waits at least 0.2 s between actions.
+- [x] **Step 4: Run the tests.** Expected: pass.
+- [x] **Step 5: Commit** `make mission 1 playable by script`
 
 ---
 
@@ -344,7 +344,7 @@ Several misses at once are handled one at a time, in checklist order. While paus
 
 From this task on, scripted-pilot tests pass `QUIET` unless they are testing the instructor, so a pause can't stall them.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Assertion |
 |---|---|
@@ -354,10 +354,10 @@ From this task on, scripted-pilot tests pass `QUIET` unless they are testing the
 | `test_speak_does_not_pause` | Caption shown, time moves |
 | `test_quiet_says_nothing` | No caption, no highlight, step `missed` |
 
-- [ ] **Step 2: Run the tests.** Expected: the new tests fail.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run the tests.** Expected: pass.
-- [ ] **Step 5: Commit** `add the instructor`
+- [x] **Step 2: Run the tests.** Expected: the new tests fail.
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run the tests.** Expected: pass.
+- [x] **Step 5: Commit** `add the instructor`
 
 ---
 
@@ -372,12 +372,12 @@ From this task on, scripted-pilot tests pass `QUIET` unless they are testing the
 
 Layout follows the sketch in SPEC section 4: view on top (flat sky color for now), panel below, checklist at the right.
 
-- [ ] **Step 1: Write the failing tests.** `test_every_control_has_a_widget`: `widget_for` returns a widget for every control key except the four flight inputs and `wheel_brakes`, and for every `control` named in any procedure. `test_clicking_sends_a_command`: pressing the master widget turns `state.master` on. `test_key_springs_back`: pressing Start sends START, and releasing sends BOTH.
-- [ ] **Step 2: Run the tests.** Expected: the new tests fail.
-- [ ] **Step 3: Build the panel.** Draw gauges in `_draw()`. Clicking any gauge or control label calls `look(key)`. The mouse wheel moves throttle, mixture, and trim by 0.05 (0.01 with Shift). Add buttons for seat belts, **Line Up**, and **Continue anyway**. Until Task 11 adds keyboard flying, a small on-screen yoke pad handles the controls-free check.
-- [ ] **Step 4: Run the tests.** Expected: pass.
+- [x] **Step 1: Write the failing tests.** `test_every_control_has_a_widget`: `widget_for` returns a widget for every control key except the four flight inputs and `wheel_brakes`, and for every `control` named in any procedure. `test_clicking_sends_a_command`: pressing the master widget turns `state.master` on. `test_key_springs_back`: pressing Start sends START, and releasing sends BOTH.
+- [x] **Step 2: Run the tests.** Expected: the new tests fail.
+- [x] **Step 3: Build the panel.** Draw gauges in `_draw()`. Clicking any gauge or control label calls `look(key)`. The mouse wheel moves throttle, mixture, and trim by 0.05 (0.01 with Shift). Add buttons for seat belts, **Line Up**, and **Continue anyway**. Until Task 11 adds keyboard flying, a small on-screen yoke pad handles the controls-free check.
+- [x] **Step 4: Run the tests.** Expected: pass.
 - [ ] **Step 5: Play mission 1 with the mouse only.** Check: every label is readable at 1280 × 720, the highlight is obvious, and a wrong look tells you so.
-- [ ] **Step 6: Commit** `add the instrument panel`
+- [x] **Step 6: Commit** `add the instrument panel`
 
 ---
 
@@ -387,7 +387,7 @@ Layout follows the sketch in SPEC section 4: view on top (flat sky color for now
 
 **Interfaces — Produces:** `class_name Progress extends RefCounted`: `load_from(path: String)`, `save_to(path: String) -> bool`, `record(mission_id: String, grade: int, stars: int)`, `best(mission_id: String) -> Dictionary`, `is_unlocked(number: int) -> bool`, `settings: Dictionary`, `notice: String`. The game uses `user://save.json`, with `{"version": 1, "missions": {}, "settings": {}}`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 | Test | Assertion |
 |---|---|
@@ -398,13 +398,30 @@ Layout follows the sketch in SPEC section 4: view on top (flat sky color for now
 | `test_missing_file` | Fresh progress with no notice |
 | `test_unlocks` | Only mission 1 is open. One star on it opens mission 2 |
 
-- [ ] **Step 2: Run the tests.** Expected: the new tests fail.
-- [ ] **Step 3: Implement `Progress`, then the screens.** Save by writing a temporary file and renaming it. The debrief shows grade, stars, and each line with its reason, with **Retry** (one click, same mission) and **Logbook**. Add the "not flight training" notice to the title screen.
-- [ ] **Step 4: Run the tests.** Expected: pass.
+- [x] **Step 2: Run the tests.** Expected: the new tests fail.
+- [x] **Step 3: Implement `Progress`, then the screens.** Save by writing a temporary file and renaming it. The debrief shows grade, stars, and each line with its reason, with **Retry** (one click, same mission) and **Logbook**. Add the "not flight training" notice to the title screen.
+- [x] **Step 4: Run the tests.** Expected: pass.
 - [ ] **Step 5: Play the loop:** logbook, briefing, mission 1, debrief, retry, quit, reopen. The best grade is still there.
-- [ ] **Step 6: Commit** `add logbook, debrief, and saved progress`
+- [x] **Step 6: Commit** `add logbook, debrief, and saved progress`
 
 > **Stop here and play it.** The spec puts cold start first to learn whether procedures are fun. If they aren't, fix that before building Stage 2.
+
+---
+
+## Changes made while building Stage 1
+
+**Stage 1 is built.** Where this section differs from Tasks 1–8, this section and the code win. Later tasks should follow it.
+
+- **The coach recovers from mistakes.** `RestartGuide.advise(state)` gives the next move whenever the engine should be running and isn't. `tests/coached_pilot.gd` plays using only the coach's words. Extend it, and `tests/test_beginner.gd`, with every new phase.
+- **New optional step fields:** `only_if` (the step makes no sense when this is false, so it's never coached and never holds a phase open), `no_skip_to` (can become true by accident, so it never moves the cursor), `needs_engine`, `takes_time` (its catch doesn't stop the clock), and `needs` (what a look step wants first, each with `when`, `text`, `control`).
+- **New optional phase fields:** `needs_engine`, `next_text`, and `next_control`.
+- **Skipping ahead** now takes a deliberate move. A look never does it. Steps that were already right when jumped over count as `done`, and the rest become `late` only when the player does them.
+- **`open_catch` refuses** when there is nothing to put right, so a check nobody did can't be "fixed" by itself.
+- **`key_start`** completes when the engine catches. **`after_start`** ends when the key moves to Right or Left, not at 1,500 RPM.
+- **The player has 6 s, not 3,** to bring the mixture in after the engine catches. One hand on one mouse needs it.
+- **The mission waits to end** while a catch has the clock stopped.
+- **Class names:** the panel is `Panel172`, because Godot already has a `Panel`. Pausing on lost focus is already done.
+- **Still to do in Task 11:** the front view is a flat stand-in (`windshield.gd`), and there is no sound.
 
 ---
 

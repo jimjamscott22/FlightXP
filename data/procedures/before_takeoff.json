@@ -2,6 +2,7 @@
   "id": "before_takeoff",
   "title": "Before takeoff",
   "ordered": false,
+  "needs_engine": true,
   "ends_when": {
     "key": "lined_up",
     "op": "==",
@@ -84,7 +85,18 @@
       },
       "critical": true,
       "catch": "Look at the fuel selector before we go. It should say Both.",
-      "why": "The most expensive way to stop flying is running out of fuel with fuel on board."
+      "why": "The most expensive way to stop flying is running out of fuel with fuel on board.",
+      "needs": [
+        {
+          "when": {
+            "key": "fuel_selector",
+            "op": "==",
+            "value": "BOTH"
+          },
+          "text": "Fuel selector: Both",
+          "control": "fuel_selector"
+        }
+      ]
     },
     {
       "id": "flaps_takeoff",

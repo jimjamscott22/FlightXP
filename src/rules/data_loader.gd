@@ -17,6 +17,7 @@ func load_procedure(path: String) -> Procedure:
 	procedure.id = _text(data, "id", file)
 	procedure.title = _text(data, "title", file)
 	procedure.ordered = data.get("ordered", false) == true
+	procedure.needs_engine = data.get("needs_engine", false) == true
 	procedure.ends_when_complete = data.get("ends_when_complete", false) == true
 	procedure.ends_when = _condition(data, "ends_when", file)
 	procedure.starts_when = _condition(data, "starts_when", file)
@@ -97,6 +98,21 @@ func _step(data: Dictionary, file: String) -> Procedure.Step:
 	step.when = _condition(data, "when", where)
 	if step.when == null and not data.has("when"):
 		errors.append("%s: missing 'when'" % where)
+	step.only_if = _condition(data, "only_if", where)
+	step.no_skip_to = data.get("no_skip_to", false) == true
+	step.needs_engine = data.get("needs_engine", false) == true
+	step.takes_time = data.get("takes_time", false) == true
+	for entry: Variant in data.get("needs", []):
+		if not entry is Dictionary or not entry.has("when"):
+			errors.append("%s: a need is missing 'when'" % where)
+			continue
+		var need := Procedure.Need.new()
+		need.when = _condition(entry, "when", where)
+		need.text = _text(entry, "text", where)
+		need.control = _text(entry, "control", where)
+		if not AirplaneState.has_key(need.control):
+			errors.append("%s: unknown control '%s'" % [where, need.control])
+		step.needs.append(need)
 	return step
 
 

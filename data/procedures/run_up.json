@@ -2,6 +2,7 @@
   "id": "run_up",
   "title": "Run-up",
   "ordered": true,
+  "needs_engine": true,
   "ends_when_complete": true,
   "ends_when": {
     "key": "lined_up",
@@ -34,7 +35,8 @@
         ],
         "for_seconds": 2
       },
-      "why": "Problems that hide at idle tend to show up at this power."
+      "why": "Problems that hide at idle tend to show up at this power.",
+      "no_skip_to": true
     },
     {
       "id": "magneto_right",
@@ -69,7 +71,29 @@
           }
         ]
       },
-      "why": "A small drop is normal. More than 150 RPM means that spark system is sick."
+      "why": "A small drop is normal. More than 150 RPM means that spark system is sick.",
+      "needs": [
+        {
+          "when": {
+            "key": "rpm",
+            "between": [
+              1500,
+              1950
+            ]
+          },
+          "text": "Throttle: 1,800 RPM",
+          "control": "throttle"
+        },
+        {
+          "when": {
+            "key": "ignition",
+            "op": "==",
+            "value": "R"
+          },
+          "text": "Key: Right",
+          "control": "ignition"
+        }
+      ]
     },
     {
       "id": "magneto_both_first",
@@ -116,12 +140,34 @@
           }
         ]
       },
-      "why": "The two drops should be within 50 RPM of each other."
+      "why": "The two drops should be within 50 RPM of each other.",
+      "needs": [
+        {
+          "when": {
+            "key": "rpm",
+            "between": [
+              1500,
+              1950
+            ]
+          },
+          "text": "Throttle: 1,800 RPM",
+          "control": "throttle"
+        },
+        {
+          "when": {
+            "key": "ignition",
+            "op": "==",
+            "value": "L"
+          },
+          "text": "Key: Left",
+          "control": "ignition"
+        }
+      ]
     },
     {
       "id": "magneto_both_last",
       "text": "Key: Both",
-      "kind": "do",
+      "kind": "hold",
       "control": "ignition",
       "when": {
         "key": "ignition",
@@ -158,7 +204,18 @@
           5.5
         ]
       },
-      "why": "Vacuum spins the attitude and heading gauges. No vacuum, no idea which way is up in a cloud."
+      "why": "Vacuum spins the attitude and heading gauges. No vacuum, no idea which way is up in a cloud.",
+      "needs": [
+        {
+          "when": {
+            "key": "rpm",
+            "op": ">",
+            "value": 900
+          },
+          "text": "Throttle: 1,000 RPM",
+          "control": "throttle"
+        }
+      ]
     },
     {
       "id": "throttle_idle",
@@ -166,11 +223,21 @@
       "kind": "do",
       "control": "throttle",
       "when": {
-        "key": "rpm",
-        "op": "<=",
-        "value": 850
+        "all": [
+          {
+            "key": "rpm",
+            "op": "<=",
+            "value": 850
+          },
+          {
+            "key": "engine_running",
+            "op": "==",
+            "value": true
+          }
+        ]
       },
-      "why": "This proves the engine keeps running at idle, which you'll want on landing."
+      "why": "This proves the engine keeps running at idle, which you'll want on landing.",
+      "no_skip_to": true
     },
     {
       "id": "throttle_1000",
@@ -185,7 +252,8 @@
         ],
         "for_seconds": 2
       },
-      "why": "A little above idle keeps the spark plugs clean while you wait."
+      "why": "A little above idle keeps the spark plugs clean while you wait.",
+      "no_skip_to": true
     }
   ]
 }

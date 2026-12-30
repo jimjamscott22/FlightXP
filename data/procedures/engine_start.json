@@ -55,9 +55,15 @@
         "between": [
           0.03,
           0.15
-        ]
+        ],
+        "for_seconds": 0.5
       },
-      "why": "A small opening gives the engine enough air to start without leaping to life."
+      "why": "A small opening gives the engine enough air to start without leaping to life.",
+      "only_if": {
+        "key": "engine_running",
+        "op": "==",
+        "value": false
+      }
     },
     {
       "id": "mixture_cutoff_first",
@@ -69,7 +75,12 @@
         "op": "<=",
         "value": 0.05
       },
-      "why": "Starting from cut-off means you decide exactly how much priming fuel goes in."
+      "why": "Starting from cut-off means you decide exactly how much priming fuel goes in.",
+      "only_if": {
+        "key": "engine_running",
+        "op": "==",
+        "value": false
+      }
     },
     {
       "id": "pump_on",
@@ -81,7 +92,12 @@
         "op": "==",
         "value": true
       },
-      "why": "The electric pump pushes fuel to a cold engine that can't pull its own yet."
+      "why": "The electric pump pushes fuel to a cold engine that can't pull its own yet.",
+      "only_if": {
+        "key": "engine_running",
+        "op": "==",
+        "value": false
+      }
     },
     {
       "id": "prime",
@@ -103,7 +119,12 @@
         ],
         "for_seconds": 3
       },
-      "why": "This squirts starting fuel into the engine. Too little and it won't catch. Past ten seconds and it floods."
+      "why": "This squirts starting fuel into the engine. Too little and it won't catch. Past ten seconds and it floods.",
+      "only_if": {
+        "key": "engine_running",
+        "op": "==",
+        "value": false
+      }
     },
     {
       "id": "mixture_cutoff_again",
@@ -115,7 +136,12 @@
         "op": "<=",
         "value": 0.05
       },
-      "why": "This stops the priming before the engine drowns in enthusiasm."
+      "why": "This stops the priming before the engine drowns in enthusiasm.",
+      "only_if": {
+        "key": "engine_running",
+        "op": "==",
+        "value": false
+      }
     },
     {
       "id": "pump_off",
@@ -131,17 +157,18 @@
     },
     {
       "id": "key_start",
-      "text": "Key: hold at Start",
+      "text": "Key: hold at Start until she catches",
       "kind": "do",
       "control": "ignition",
       "when": {
-        "key": "ignition",
+        "key": "engine_running",
         "op": "==",
-        "value": "START"
+        "value": true
       },
       "critical": true,
       "catch": "The key needs to go to Start. Hold it until she catches.",
-      "why": "This spins the starter. Hold it until the engine catches, then let go."
+      "why": "This spins the starter. It takes about a second. Then let go.",
+      "needs_engine": true
     },
     {
       "id": "mixture_rich_running",
@@ -164,7 +191,8 @@
       },
       "critical": true,
       "catch": "Mixture to rich. The engine would like to eat.",
-      "why": "The engine is living on priming fuel. It needs a real supply within about three seconds."
+      "why": "The engine is living on priming fuel. It needs a real supply within a few seconds.",
+      "needs_engine": true
     },
     {
       "id": "oil_pressure_rising",
@@ -178,7 +206,20 @@
       },
       "critical": true,
       "catch": "Check the oil pressure gauge. It's the engine's pulse.",
-      "why": "No oil pressure within 30 seconds means shut down now, before the engine ruins itself."
+      "why": "No oil pressure within 30 seconds means shut down now, before the engine ruins itself.",
+      "needs_engine": true,
+      "takes_time": true,
+      "needs": [
+        {
+          "when": {
+            "key": "oil_pressure_psi",
+            "op": ">=",
+            "value": 25
+          },
+          "text": "Oil pressure: still building, give it a few seconds",
+          "control": "oil_pressure_psi"
+        }
+      ]
     }
   ]
 }

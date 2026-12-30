@@ -46,6 +46,8 @@ var pace := 0.2  ## seconds between actions
 var engine_quits := 0
 var cut_mixture_in := ""  ## phase in which to stop the engine by mistake
 var skips: Array[String] = []
+var stop_before := ""  ## stop when this step comes up
+var stopped := false
 
 var _runner: MissionRunner
 var _was_running := false
@@ -71,6 +73,9 @@ func fly_phase(runner: MissionRunner) -> void:
 		_wait(3.0)
 	for step in phase.steps:
 		if runner.referee.current_phase() != phase:
+			return
+		if step.id == stop_before:
+			stopped = true
 			return
 		if step.id not in skips:
 			_do(phase, step)

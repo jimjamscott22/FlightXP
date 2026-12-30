@@ -11,11 +11,24 @@ class Step extends RefCounted:
 	var control := ""
 	var catch_line := ""
 	var why := ""
+	var only_if: Condition  ## when false, the step makes no sense right now
+	var no_skip_to := false  ## it can become true by accident, so it never moves the cursor
+	var needs_engine := false
+	var takes_time := false  ## can't be fixed while the clock is stopped
+	var needs: Array[Need] = []  ## what a look step wants first
+
+
+## Something to put right before a look step can succeed.
+class Need extends RefCounted:
+	var when: Condition
+	var text := ""
+	var control := ""
 
 
 var id := ""
 var title := ""
 var ordered := false
+var needs_engine := false
 var ends_when: Condition
 var ends_when_complete := false
 var next_text := ""  ## what to do once every step is done

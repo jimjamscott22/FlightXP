@@ -2,13 +2,19 @@
   "id": "after_start",
   "title": "After start",
   "ordered": false,
+  "needs_engine": true,
   "ends_when_complete": true,
   "ends_when": {
     "any": [
       {
-        "key": "rpm",
-        "op": ">=",
-        "value": 1500
+        "key": "ignition",
+        "op": "==",
+        "value": "R"
+      },
+      {
+        "key": "ignition",
+        "op": "==",
+        "value": "L"
       },
       {
         "key": "lined_up",
