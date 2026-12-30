@@ -1,0 +1,71 @@
+class_name Simulation
+extends RefCounted
+## The airplane. Changes only through commands and fixed ticks.
+
+const TICK := 1.0 / 120.0
+const MAX_CATCH_UP := 0.25
+
+var state := AirplaneState.new()
+var time := 0.0
+
+var _backlog := 0.0
+var _looks: Array[String] = []
+
+
+## Moves a control. Returns false if the key or value makes no sense.
+func command(key: String, value: Variant) -> bool:
+	if key in AirplaneState.SWITCHES:
+		if typeof(value) != TYPE_BOOL:
+			return false
+		state.set(key, value)
+		return true
+	if AirplaneState.POSITIONS.has(key):
+		var options: Array = AirplaneState.POSITIONS[key]
+		for option: Variant in options:
+			if _same(option, value):
+				state.set(key, option)
+				return true
+		return false
+	if AirplaneState.RANGES.has(key):
+		if typeof(value) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(float(value)):
+			return false
+		var limits: Vector2 = AirplaneState.RANGES[key]
+		state.set(key, clampf(float(value), limits.x, limits.y))
+		return true
+	return false
+
+
+## The player checked a gauge or control.
+func look(key: String) -> void:
+	_looks.append(key)
+
+
+func take_looks() -> Array[String]:
+	var taken := _looks
+	_looks = []
+	return taken
+
+
+func tick() -> void:
+	time += TICK
+
+
+## Runs as many ticks as fit in delta. Long hitches are dropped, not replayed.
+func advance(delta: float) -> int:
+	var ticks := ticks_due(delta)
+	for i in ticks:
+		tick()
+	return ticks
+
+
+func ticks_due(delta: float) -> int:
+	_backlog = minf(_backlog + delta, MAX_CATCH_UP)
+	var ticks := int(_backlog / TICK + 0.0001)
+	_backlog = maxf(_backlog - ticks * TICK, 0.0)
+	return ticks
+
+
+func _same(option: Variant, value: Variant) -> bool:
+	if option is String:
+		return value is String and option == value
+	return typeof(value) in [TYPE_INT, TYPE_FLOAT] and float(option) == float(value)
