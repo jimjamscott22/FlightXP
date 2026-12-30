@@ -4,6 +4,17 @@ A retro flight game where you win by doing what a real Cessna 172S pilot would d
 
 > **A game, not flight training. Never use it to fly a real aircraft.**
 
+## What's playable
+
+**Stage 1: Cold start.** One mission, "Wake Her Up": start the engine, run the checks, and get graded. The view out the front is a placeholder, and there's no sound yet. Flying comes in Stage 2.
+
+Everything works with the mouse:
+
+- Click switches, drag levers, and hold the key at Start until the engine catches.
+- Click a gauge, or the name on a control, to check it.
+- The mouse wheel nudges a lever. Hold Shift for smaller steps.
+- Press Esc to pause.
+
 ## Run it
 
 You need [Godot 4.8](https://godotengine.org/download) (standard version, built with 4.8-stable).

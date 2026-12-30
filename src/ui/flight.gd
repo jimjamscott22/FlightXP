@@ -10,6 +10,7 @@ var panel: Panel172
 var paused := false
 
 var _mission: Dictionary = {}
+var _reported := false
 var _help := Instructor.Help.COACH
 var _windshield := Windshield.new()
 var _status := Look.label("", 14, Look.INK)
@@ -21,9 +22,9 @@ var _menu := ColorRect.new()
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var column := VBoxContainer.new()
-	column.set_anchors_preset(Control.PRESET_FULL_RECT)
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	column.add_theme_constant_override("separation", 0)
 	add_child(column)
 	_windshield.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -38,6 +39,7 @@ func _ready() -> void:
 func begin(mission: Dictionary, help: Instructor.Help) -> void:
 	_mission = mission
 	_help = help
+	_reported = false
 	runner = MissionRunner.new()
 	runner.start(mission, randi(), help)
 	_windshield.state = runner.sim.state
@@ -54,7 +56,7 @@ func set_paused(on: bool) -> void:
 
 
 func _process(delta: float) -> void:
-	if runner == null or paused or runner.finished:
+	if runner == null or paused or _reported:
 		return
 	runner.advance(delta)
 	panel.refresh()
@@ -62,8 +64,7 @@ func _process(delta: float) -> void:
 	var seconds := int(runner.sim.time)
 	_status.text = "%s    %d:%02d    Esc: pause" % [_mission.title, seconds / 60, seconds % 60]
 	if runner.finished:
-		panel.release_held()
-		finished.emit(runner.outcome)
+		_report()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -126,11 +127,11 @@ func _build_overlay() -> void:
 
 func _build_menu() -> void:
 	_menu.color = Color(Look.INK, 0.72)
-	_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_menu.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_menu.visible = false
 	add_child(_menu)
 	var middle := CenterContainer.new()
-	middle.set_anchors_preset(Control.PRESET_FULL_RECT)
+	middle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_menu.add_child(middle)
 	var card := PanelContainer.new()
 	card.add_theme_stylebox_override("panel", Look.box(Look.PANEL, Look.EDGE, 2, 6, 24))
@@ -152,4 +153,11 @@ func _build_menu() -> void:
 func _end_now() -> void:
 	set_paused(false)
 	runner.end_now()
-	finished.emit(runner.outcome)
+	_report()
+
+
+func _report() -> void:
+	if not _reported:
+		_reported = true
+		panel.release_held()
+		finished.emit(runner.outcome)
