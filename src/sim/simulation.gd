@@ -13,6 +13,25 @@ var _backlog := 0.0
 var _looks: Array[String] = []
 
 
+## Starts over from the given control positions and readings.
+func reset(start: Dictionary) -> void:
+	state = AirplaneState.new()
+	time = 0.0
+	_backlog = 0.0
+	_looks = []
+	for key: String in start:
+		if AirplaneState.has_key(key) and not command(key, start[key]):
+			state.set(key, start[key])
+
+
+## Moves the airplane onto the runway. Only works on the ground with the engine running.
+func line_up() -> bool:
+	if not state.on_ground or not state.engine_running or state.lined_up:
+		return false
+	state.lined_up = true
+	return true
+
+
 ## Moves a control. Returns false if the key or value makes no sense.
 func command(key: String, value: Variant) -> bool:
 	if key in AirplaneState.SWITCHES:

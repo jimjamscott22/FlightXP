@@ -37,6 +37,43 @@ func load_procedure(path: String) -> Procedure:
 	return procedure if errors.size() == before else null
 
 
+func load_phases(ids: Array) -> Array[Procedure]:
+	var phases: Array[Procedure] = []
+	for id: Variant in ids:
+		var phase := load_procedure(PROCEDURES + str(id) + ".json")
+		if phase != null:
+			phases.append(phase)
+	return phases
+
+
+## Returns the mission, or an empty dictionary if anything is wrong with it.
+func load_mission(path: String) -> Dictionary:
+	var before := errors.size()
+	var data := _read(path)
+	if errors.size() > before:
+		return {}
+	var file := path.get_file()
+	for field: String in ["id", "title", "briefing", "tip"]:
+		_text(data, field, file)
+	if not data.get("number") is float:
+		errors.append("%s: missing 'number'" % file)
+	var start: Dictionary = data.get("start", {})
+	for key: String in start:
+		if not AirplaneState.has_key(key):
+			errors.append("%s: unknown start key '%s'" % [file, key])
+	if (data.get("phases", []) as Array).is_empty():
+		errors.append("%s: missing 'phases'" % file)
+	load_phases(data.get("phases", []))
+	var total := 0.0
+	var weights: Dictionary = data.get("weights", {})
+	for part: String in weights:
+		total += float(weights[part])
+	if total != 100.0:
+		errors.append("%s: weights add up to %s, not 100" % [file, total])
+	_condition(data, "ends_when", file)
+	return data if errors.size() == before else {}
+
+
 func _step(data: Dictionary, file: String) -> Procedure.Step:
 	var step := Procedure.Step.new()
 	step.id = str(data.get("id", "?"))
