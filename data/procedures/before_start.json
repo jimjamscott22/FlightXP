@@ -1,0 +1,78 @@
+{
+  "id": "before_start",
+  "title": "Before start",
+  "ordered": false,
+  "ends_when": {
+    "key": "master",
+    "op": "==",
+    "value": true
+  },
+  "steps": [
+    {
+      "id": "parking_brake_set",
+      "text": "Parking brake: set",
+      "kind": "do",
+      "control": "parking_brake",
+      "when": {
+        "key": "parking_brake",
+        "op": "==",
+        "value": true
+      },
+      "critical": true,
+      "catch": "Parking brake, please. The airplane is about to have opinions about staying put.",
+      "why": "The propeller starts pulling the moment the engine catches. The brake decides whether that's a problem."
+    },
+    {
+      "id": "belts_on",
+      "text": "Seats and belts: fastened",
+      "kind": "do",
+      "control": "belts_fastened",
+      "when": {
+        "key": "belts_fastened",
+        "op": "==",
+        "value": true
+      },
+      "why": "Bumps arrive without an appointment. A loose seat can slide back just as you need the controls."
+    },
+    {
+      "id": "avionics_off",
+      "text": "Avionics: off",
+      "kind": "hold",
+      "control": "avionics",
+      "when": {
+        "key": "avionics",
+        "op": "==",
+        "value": false
+      },
+      "why": "Starting the engine jolts the electrical system. Radios are happier sitting that out."
+    },
+    {
+      "id": "fuel_shutoff_in",
+      "text": "Fuel shutoff: push in",
+      "kind": "hold",
+      "control": "fuel_shutoff_in",
+      "when": {
+        "key": "fuel_shutoff_in",
+        "op": "==",
+        "value": true
+      },
+      "critical": true,
+      "catch": "Forgetting something? Fuel shutoff, push it in.",
+      "why": "With the shutoff out, the engine only has the fuel left in the lines. That's under a minute."
+    },
+    {
+      "id": "fuel_selector_both",
+      "text": "Fuel selector: Both",
+      "kind": "hold",
+      "control": "fuel_selector",
+      "when": {
+        "key": "fuel_selector",
+        "op": "==",
+        "value": "BOTH"
+      },
+      "critical": true,
+      "catch": "Fuel selector to Both. We paid for two tanks, let's use them.",
+      "why": "Both tanks feeding means you can't run one dry while the other sits full."
+    }
+  ]
+}

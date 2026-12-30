@@ -1,0 +1,184 @@
+{
+  "id": "engine_start",
+  "title": "Engine start",
+  "ordered": true,
+  "ends_when_complete": true,
+  "ends_when": {
+    "any": [
+      {
+        "key": "engine_running",
+        "op": "==",
+        "value": true,
+        "for_seconds": 40
+      },
+      {
+        "key": "lined_up",
+        "op": "==",
+        "value": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "master_on",
+      "text": "Master switch: on",
+      "kind": "do",
+      "control": "master",
+      "when": {
+        "key": "master",
+        "op": "==",
+        "value": true
+      },
+      "critical": true,
+      "catch": "Master switch on. It's hard to start a dead airplane.",
+      "why": "The master powers the starter, the fuel pump, and the gauges. Nothing wakes up without it."
+    },
+    {
+      "id": "beacon_on",
+      "text": "Beacon: on",
+      "kind": "do",
+      "control": "beacon",
+      "when": {
+        "key": "beacon",
+        "op": "==",
+        "value": true
+      },
+      "why": "The flashing beacon warns people nearby that a propeller is about to spin."
+    },
+    {
+      "id": "throttle_cracked",
+      "text": "Throttle: open slightly",
+      "kind": "do",
+      "control": "throttle",
+      "when": {
+        "key": "throttle",
+        "between": [
+          0.03,
+          0.15
+        ]
+      },
+      "why": "A small opening gives the engine enough air to start without leaping to life."
+    },
+    {
+      "id": "mixture_cutoff_first",
+      "text": "Mixture: cut-off",
+      "kind": "do",
+      "control": "mixture",
+      "when": {
+        "key": "mixture",
+        "op": "<=",
+        "value": 0.05
+      },
+      "why": "Starting from cut-off means you decide exactly how much priming fuel goes in."
+    },
+    {
+      "id": "pump_on",
+      "text": "Fuel pump: on",
+      "kind": "do",
+      "control": "fuel_pump",
+      "when": {
+        "key": "fuel_pump",
+        "op": "==",
+        "value": true
+      },
+      "why": "The electric pump pushes fuel to a cold engine that can't pull its own yet."
+    },
+    {
+      "id": "prime",
+      "text": "Mixture: rich until fuel flow holds for 3 seconds",
+      "kind": "do",
+      "control": "mixture",
+      "when": {
+        "all": [
+          {
+            "key": "fuel_flow_gph",
+            "op": ">=",
+            "value": 5
+          },
+          {
+            "key": "engine_running",
+            "op": "==",
+            "value": false
+          }
+        ],
+        "for_seconds": 3
+      },
+      "why": "This squirts starting fuel into the engine. Too little and it won't catch. Past ten seconds and it floods."
+    },
+    {
+      "id": "mixture_cutoff_again",
+      "text": "Mixture: back to cut-off",
+      "kind": "do",
+      "control": "mixture",
+      "when": {
+        "key": "mixture",
+        "op": "<=",
+        "value": 0.05
+      },
+      "why": "This stops the priming before the engine drowns in enthusiasm."
+    },
+    {
+      "id": "pump_off",
+      "text": "Fuel pump: off",
+      "kind": "do",
+      "control": "fuel_pump",
+      "when": {
+        "key": "fuel_pump",
+        "op": "==",
+        "value": false
+      },
+      "why": "Once it's running, the engine drives its own pump. The electric one is the backup."
+    },
+    {
+      "id": "key_start",
+      "text": "Key: hold at Start",
+      "kind": "do",
+      "control": "ignition",
+      "when": {
+        "key": "ignition",
+        "op": "==",
+        "value": "START"
+      },
+      "critical": true,
+      "catch": "The key needs to go to Start. Hold it until she catches.",
+      "why": "This spins the starter. Hold it until the engine catches, then let go."
+    },
+    {
+      "id": "mixture_rich_running",
+      "text": "Mixture: rich as it catches",
+      "kind": "do",
+      "control": "mixture",
+      "when": {
+        "all": [
+          {
+            "key": "mixture",
+            "op": ">=",
+            "value": 0.95
+          },
+          {
+            "key": "engine_running",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "critical": true,
+      "catch": "Mixture to rich. The engine would like to eat.",
+      "why": "The engine is living on priming fuel. It needs a real supply within about three seconds."
+    },
+    {
+      "id": "oil_pressure_rising",
+      "text": "Oil pressure: check it's rising",
+      "kind": "look",
+      "control": "oil_pressure_psi",
+      "when": {
+        "key": "oil_pressure_psi",
+        "op": ">=",
+        "value": 25
+      },
+      "critical": true,
+      "catch": "Check the oil pressure gauge. It's the engine's pulse.",
+      "why": "No oil pressure within 30 seconds means shut down now, before the engine ruins itself."
+    }
+  ]
+}

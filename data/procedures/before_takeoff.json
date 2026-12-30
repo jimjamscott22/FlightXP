@@ -1,0 +1,140 @@
+{
+  "id": "before_takeoff",
+  "title": "Before takeoff",
+  "ordered": false,
+  "ends_when": {
+    "key": "lined_up",
+    "op": "==",
+    "value": true
+  },
+  "steps": [
+    {
+      "id": "yoke_back",
+      "text": "Yoke: full back",
+      "kind": "do",
+      "control": "pitch_input",
+      "when": {
+        "key": "pitch_input",
+        "op": ">=",
+        "value": 0.9
+      },
+      "why": "Controls that jam on the ground are an inconvenience. In the air they're a headline."
+    },
+    {
+      "id": "yoke_forward",
+      "text": "Yoke: full forward",
+      "kind": "do",
+      "control": "pitch_input",
+      "when": {
+        "key": "pitch_input",
+        "op": "<=",
+        "value": -0.9
+      },
+      "why": "Check the whole range, not just the half you like."
+    },
+    {
+      "id": "yoke_right",
+      "text": "Yoke: full right",
+      "kind": "do",
+      "control": "roll_input",
+      "when": {
+        "key": "roll_input",
+        "op": ">=",
+        "value": 0.9
+      },
+      "why": "The right aileron should rise and the left one should drop."
+    },
+    {
+      "id": "yoke_left",
+      "text": "Yoke: full left",
+      "kind": "do",
+      "control": "roll_input",
+      "when": {
+        "key": "roll_input",
+        "op": "<=",
+        "value": -0.9
+      },
+      "why": "And the reverse. Free and correct, both ways."
+    },
+    {
+      "id": "trim_takeoff",
+      "text": "Trim: takeoff",
+      "kind": "do",
+      "control": "trim",
+      "when": {
+        "key": "trim",
+        "between": [
+          -0.1,
+          0.1
+        ]
+      },
+      "why": "Bad trim means the airplane fights you just after liftoff."
+    },
+    {
+      "id": "selector_check",
+      "text": "Fuel selector: check Both",
+      "kind": "look",
+      "control": "fuel_selector",
+      "when": {
+        "key": "fuel_selector",
+        "op": "==",
+        "value": "BOTH"
+      },
+      "critical": true,
+      "catch": "Look at the fuel selector before we go. It should say Both.",
+      "why": "The most expensive way to stop flying is running out of fuel with fuel on board."
+    },
+    {
+      "id": "flaps_takeoff",
+      "text": "Flaps: 0 degrees",
+      "kind": "hold",
+      "control": "flaps_deg",
+      "when": {
+        "key": "flaps_deg",
+        "op": "<=",
+        "value": 1
+      },
+      "critical": true,
+      "catch": "Flaps up for takeoff. We want lift, not a parachute.",
+      "why": "Full flaps would lift you off early, then barely climb."
+    },
+    {
+      "id": "landing_light_on",
+      "text": "Landing light: on",
+      "kind": "do",
+      "control": "landing_light",
+      "when": {
+        "key": "landing_light",
+        "op": "==",
+        "value": true
+      },
+      "why": "It helps everyone else see you, even in daylight."
+    },
+    {
+      "id": "strobe_on",
+      "text": "Strobe lights: on",
+      "kind": "do",
+      "control": "strobe",
+      "when": {
+        "key": "strobe",
+        "op": "==",
+        "value": true
+      },
+      "why": "Strobes say this airplane is about to be on a runway."
+    },
+    {
+      "id": "parking_brake_off",
+      "text": "Parking brake: off",
+      "kind": "hold",
+      "control": "parking_brake",
+      "when": {
+        "key": "parking_brake",
+        "op": "==",
+        "value": false
+      },
+      "critical": true,
+      "catch": "Parking brake off, unless you'd like to drag it down the runway.",
+      "why": "Taking off with the brake set mostly involves not taking off."
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "after_start",
+  "title": "After start",
+  "ordered": false,
+  "ends_when_complete": true,
+  "ends_when": {
+    "any": [
+      {
+        "key": "rpm",
+        "op": ">=",
+        "value": 1500
+      },
+      {
+        "key": "lined_up",
+        "op": "==",
+        "value": true
+      }
+    ]
+  },
+  "steps": [
+    {
+      "id": "avionics_on",
+      "text": "Avionics: on",
+      "kind": "do",
+      "control": "avionics",
+      "when": {
+        "key": "avionics",
+        "op": "==",
+        "value": true
+      },
+      "why": "The electrical system is steady now, so the radios can come on safely."
+    },
+    {
+      "id": "flaps_up",
+      "text": "Flaps: up",
+      "kind": "do",
+      "control": "flaps_deg",
+      "when": {
+        "key": "flaps_deg",
+        "op": "<=",
+        "value": 1
+      },
+      "why": "Flaps left down add drag that a normal takeoff doesn't need."
+    },
+    {
+      "id": "altimeter_check",
+      "text": "Altimeter: check",
+      "kind": "look",
+      "control": "altitude_ft",
+      "when": {
+        "key": "altitude_ft",
+        "between": [
+          -20,
+          20
+        ]
+      },
+      "why": "It should read zero here. If it's wrong on the ground, it'll be wrong in the air."
+    }
+  ]
+}
