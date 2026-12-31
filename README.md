@@ -1,2 +1,2 @@
 # FlightXP
-A flight simulator
+A flight simulator...but better
