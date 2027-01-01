@@ -112,6 +112,7 @@ func test_the_briefing_says_which_controls_have_keys() -> void:
 			"says what is mouse only")
 	for keys: String in ["Page Up / Down", "Home / End", "F / V", "T / G"]:
 		check(words.contains(keys), "names " + keys)
+	check(words.contains("The blue glow shows what's next."), "names the glow's colour")
 	_check_layout()
 	_main.queue_free()
 	await _frames()

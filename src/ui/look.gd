@@ -10,6 +10,7 @@ const FACE := Color("#151714")
 const CREAM := Color("#f1e9d2")
 const MUTED := Color("#b4b09f")
 const AMBER := Color("#ffb52e")
+const NEXT := Color("#4fd8ff")  ## "do this next", and nothing else
 const GREEN := Color("#58c26a")
 const YELLOW := Color("#f2cf4a")
 const RED := Color("#ef5a45")

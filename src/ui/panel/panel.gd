@@ -5,8 +5,9 @@ extends PanelContainer
 var _runner: MissionRunner
 var _widgets: Dictionary[String, Control] = {}
 var _yoke := YokePad.new()
-var _line_up := Look.button("LINE UP", 18, true)
+var _line_up := Look.button("LINE UP", 18)  # dark, so its glow reads like the others
 var _checklist := Checklist.new()
+var _line_up_next := false
 
 
 func _ready() -> void:
@@ -70,9 +71,10 @@ func refresh() -> void:
 	_yoke.show_yoke(state.pitch_input, state.roll_input)
 	_yoke.set_highlighted(target in ["pitch_input", "roll_input"])
 	_line_up.disabled = not state.engine_running or not state.on_ground or state.lined_up
-	_line_up.modulate = Color.WHITE
-	if target == "lined_up":
-		_line_up.modulate = Color.WHITE.lerp(Color(1.35, 1.25, 1.0), 0.5 + 0.5 * sin(Time.get_ticks_msec() / 150.0))
+	# It's a Button, not a panel widget, so its glow is drawn on top of it here.
+	if _line_up_next or target == "lined_up":
+		_line_up.queue_redraw()
+	_line_up_next = target == "lined_up"
 	_checklist.refresh(_runner.referee, _runner.mission.phases,
 			_runner.instructor.help == Instructor.Help.COACH)
 
@@ -199,6 +201,9 @@ func _build_levers() -> Container:
 	_line_up.pressed.connect(func() -> void:
 		if _runner != null:
 			_runner.sim.line_up())
+	_line_up.draw.connect(func() -> void:
+		PanelWidget.draw_highlight(_line_up, Rect2(Vector2.ZERO, _line_up.size), _line_up_next,
+				Time.get_ticks_msec() / 1000.0))
 	_widgets["lined_up"] = _line_up
 	row.add_child(_line_up)
 	return row
