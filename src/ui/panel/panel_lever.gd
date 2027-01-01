@@ -16,7 +16,7 @@ var _dragging := false
 
 func _init(for_key := "", with_title := "", limits := Vector2(0, 1), ends: Array[String] = ["", ""],
 		knob_color := Look.CREAM) -> void:
-	super(for_key, with_title, Vector2(150, 58))
+	super(for_key, with_title, Vector2(150, 54))
 	low = limits.x
 	high = limits.y
 	low_text = ends[0]
@@ -62,7 +62,7 @@ func _drag_to(x: float) -> void:
 
 func _draw_body() -> void:
 	var track := _track()
-	var middle := track.position.y + 12
+	var middle := track.position.y + 9
 	draw_line(Vector2(track.position.x, middle), Vector2(track.end.x, middle), Look.FACE, 6)
 	for i in 5:
 		var x := lerpf(track.position.x, track.end.x, i / 4.0)

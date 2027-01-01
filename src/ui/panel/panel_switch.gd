@@ -7,7 +7,7 @@ var off_text := "OFF"
 
 
 func _init(for_key := "", with_title := "", words: Array[String] = ["ON", "OFF"]) -> void:
-	super(for_key, with_title, Vector2(66, 64))
+	super(for_key, with_title, Vector2(66, 56))
 	on_text = words[0]
 	off_text = words[1]
 

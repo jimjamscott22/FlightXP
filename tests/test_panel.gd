@@ -153,3 +153,41 @@ func test_line_up_button_needs_an_engine() -> void:
 	check(not (_flight.panel.widget_for("lined_up") as Button).disabled, "on once it runs")
 	await _close()
 	done()
+
+
+func test_the_view_gets_enough_room() -> void:
+	await _open()
+	var height := _flight._view.size.y
+	check(height >= 720 * 0.45, "the view is at least 45%% of the screen: %s px" % height)
+	_flight.begin_free()
+	await _frames(3)
+	height = _flight._view.size.y
+	check(height >= 720 * 0.45, "and in Free Flight: %s px" % height)
+	await _close()
+	done()
+
+
+## The runway is below the horizon, which is halfway down the view.
+func test_the_coach_stays_above_the_horizon() -> void:
+	await _open()
+	_flight.set_process(false)  # so the words below aren't replaced
+	var view := _flight._view.get_global_rect()
+	var loader := DataLoader.new()
+	for file: String in DirAccess.get_files_at("res://data/procedures"):
+		for step in loader.load_procedure("res://data/procedures/" + file).steps:
+			# The most the box ever holds: the warning, why, how to check, and the button.
+			var instructor := _flight.runner.instructor
+			instructor.caption = step.catch_line if step.catch_line != "" else step.text
+			instructor.reason = step.why
+			instructor.needs_look = step.kind == "look"
+			instructor.highlight = step.control
+			instructor.wants_pause = true
+			_flight._show_instructor()
+			await _frames(3)
+			var box := _flight._speech.get_global_rect()
+			check(box.position.y >= view.position.y and box.end.y <= view.get_center().y,
+					"%s: coach is above the horizon: %s in %s" % [step.id, box, view])
+			check(not box.intersects(_flight._status.get_parent().get_global_rect()),
+					"%s: coach is clear of the status bar: %s" % [step.id, box])
+	await _close()
+	done()

@@ -8,7 +8,7 @@ var _holding_start := false
 
 
 func _init(for_key := "", with_title := "", choices: Array = [], labels: Array[String] = []) -> void:
-	super(for_key, with_title, Vector2(46.0 * choices.size() + 8, 58))
+	super(for_key, with_title, Vector2(46.0 * choices.size() + 8, 50))
 	options = choices
 	names = labels
 

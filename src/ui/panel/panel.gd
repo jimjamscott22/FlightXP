@@ -10,13 +10,13 @@ var _checklist := Checklist.new()
 
 
 func _ready() -> void:
-	add_theme_stylebox_override("panel", Look.box(Look.PANEL, Look.EDGE, 2, 0, 8))
+	add_theme_stylebox_override("panel", Look.box(Look.PANEL, Look.EDGE, 2, 0, 6))
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 8)
 	add_child(columns)
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.add_theme_constant_override("separation", 6)
+	left.add_theme_constant_override("separation", 4)
 	columns.add_child(left)
 	columns.add_child(_checklist)
 	left.add_child(_build_gauges())
@@ -112,12 +112,14 @@ func _build_gauges() -> Container:
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 4)
 	var airspeed := _dial("airspeed_kt", "AIRSPEED", Vector2(0, 180), 20, "knots")
+	airspeed.label_every = 2
 	airspeed.green = Vector2(48, 129)
 	airspeed.yellow = Vector2(129, 163)
 	airspeed.red_line = 163
 	var attitude := Gauge.new("pitch_deg", "ATTITUDE")
 	attitude.style = Gauge.Style.ATTITUDE
-	var altimeter := _dial("altitude_ft", "ALTITUDE", Vector2(0, 5000), 500, "x 100 ft", 100)
+	var altimeter := _dial("altitude_ft", "ALTITUDE", Vector2(0, 5000), 500, "x100 ft", 100)
+	altimeter.label_every = 2
 	var rpm := _dial("rpm", "RPM", Vector2(0, 3000), 500, "x 100", 100)
 	rpm.green = Vector2(2100, 2700)
 	rpm.red_line = 2700
@@ -135,6 +137,7 @@ func _build_gauges() -> Container:
 	var heading := Gauge.new("heading_deg", "HEADING")
 	heading.style = Gauge.Style.HEADING
 	var climb := _dial("vertical_speed_fpm", "CLIMB", Vector2(-2000, 2000), 500, "x100 fpm", 100)
+	climb.label_every = 2
 	climb.start_angle = 40
 	climb.sweep = 280
 	climb.title_at = Vector2(0.52, -0.06)

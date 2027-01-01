@@ -9,7 +9,8 @@ enum Style { DIAL, ATTITUDE, HEADING, TURN }
 @export var max_value := 100.0
 @export var start_angle := 135.0  ## degrees, clockwise from three o'clock
 @export var sweep := 270.0
-@export var major := 20.0  ## a number at every one of these
+@export var major := 20.0  ## a tick at every one of these
+@export var label_every := 1  ## a number at every this many ticks
 @export var divide_by := 1.0
 @export var unit := ""
 @export var green := Vector2.ZERO
@@ -17,14 +18,14 @@ enum Style { DIAL, ATTITUDE, HEADING, TURN }
 @export var red_line := INF
 @export var smoothing := 0.12
 @export var title_at := Vector2(0, 0.74)  ## in gauge radii from the center
-@export var unit_at := Vector2(0, 0.34)
+@export var unit_at := Vector2(0, 0.27)
 
 var second := 0.0  ## bank for the attitude gauge, slip for the turn gauge
 var _shown := 0.0
 var _shown_second := 0.0
 
 
-func _init(for_key := "", with_title := "", diameter := 118.0) -> void:
+func _init(for_key := "", with_title := "", diameter := 102.0) -> void:
 	super(for_key, with_title, Vector2(diameter, diameter))
 	tooltip_text = "Click to check this gauge."
 
@@ -95,8 +96,9 @@ func _draw_dial(center: Vector2, radius: float) -> void:
 		var mark := min_value + i * major
 		var along := Vector2.from_angle(_angle(mark))
 		draw_line(center + along * (radius - 8), center + along * (radius - 1), Look.CREAM, 2.0, true)
-		Look.text_centered(self, str(roundi(mark / divide_by)), center + along * (radius - (15 if small else 18)),
-				9 if small else 11, Look.CREAM)
+		if i % label_every == 0:
+			Look.text_centered(self, str(roundi(mark / divide_by)), center + along * (radius - 15),
+					9 if small else 11, Look.CREAM)
 	if red_line != INF:
 		var red := Vector2.from_angle(_angle(red_line))
 		draw_line(center + red * (radius - 9), center + red * radius, Look.RED, 4.0, true)
@@ -129,11 +131,11 @@ func _draw_heading(center: Vector2, radius: float) -> void:
 		var along := Vector2.from_angle(deg_to_rad(i * 30.0 - _shown - 90.0))
 		draw_line(center + along * (radius - 7), center + along * (radius - 1), Look.CREAM, 2.0, true)
 		var names: Dictionary[int, String] = {0: "N", 3: "E", 6: "S", 9: "W"}
-		Look.text_centered(self, names.get(i, str(i * 3)), center + along * (radius - 17), 11, Look.CREAM)
+		Look.text_centered(self, names.get(i, str(i * 3)), center + along * (radius - 14), 11, Look.CREAM)
 	var nose := PackedVector2Array([center + Vector2(0, -20), center + Vector2(8, 5), center + Vector2(0, 0), center + Vector2(-8, 5)])
 	draw_colored_polygon(nose, Look.AMBER)
 	draw_line(center + Vector2(0, -radius), center + Vector2(0, -radius + 10), Look.AMBER, 3.0)
-	Look.text_centered(self, title, center + Vector2(0, 17), 9, Look.MUTED)
+	Look.text_centered(self, title, center + Vector2(0, 13), 8, Look.MUTED)
 
 
 func _draw_turn(center: Vector2, radius: float) -> void:
