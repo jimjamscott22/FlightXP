@@ -24,7 +24,13 @@ func _ready() -> void:
 	if not loader.errors.is_empty():
 		_show_errors(loader.errors)
 		return
-	show_logbook(progress.notice)
+	show_title()
+
+
+func show_title() -> void:
+	var title := TitleScreen.new()
+	title.started.connect(func() -> void: show_logbook(progress.notice))
+	_swap(title)
 
 
 func show_logbook(notice := "") -> void:

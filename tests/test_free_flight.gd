@@ -23,6 +23,7 @@ func _open() -> void:
 	_tree().root.size = Vector2i(1280, 720)
 	_tree().root.add_child(_main)
 	await _frames()
+	await _press("Play")
 
 
 func _close() -> void:

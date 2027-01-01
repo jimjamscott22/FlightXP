@@ -30,7 +30,7 @@ Every panel control also works by mouse: click switches, drag levers, and hold t
 
 The pause menu can invert pitch and turn off **turn assist**, which works the rudder for you in the air.
 
-**A first flight:** open Free Flight, release the park brake, press **Line Up**, give it full throttle, and pull gently at 55 knots.
+**A first flight:** press **Play**, open Free Flight, release the park brake, press **Line Up**, give it full throttle, and pull gently at 55 knots.
 
 ## Run it
 
