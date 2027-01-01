@@ -15,7 +15,10 @@ func setup(mission: Dictionary) -> void:
 	for line: Variant in mission.get("speeds", []):
 		column.add_child(Screen.paragraph(str(line), 17))
 	column.add_child(Screen.paragraph("Tip: " + mission.tip, 17, Look.MUTED))
-	column.add_child(Screen.paragraph("Work the controls with the mouse or the keyboard. The amber glow shows what's next. "
+	column.add_child(Screen.paragraph("Switches, the ignition key, the fuel selector, and Line Up need the mouse. "
+			+ "Throttle (Page Up / Down), mixture (Home / End), flaps (F / V), and trim (T / G) also have keys.",
+			17, Look.MUTED))
+	column.add_child(Screen.paragraph("The amber glow shows what's next. "
 			+ "Clicking a gauge, or the name on a control, counts as checking it.", 17, Look.MUTED))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
