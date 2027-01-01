@@ -191,13 +191,14 @@ func _build_overlay() -> void:
 	bar.add_child(_status)
 	_view.add_child(bar)
 	_view.add_child(_speech)
-	_speech.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_speech.anchor_left = 0.14
-	_speech.anchor_right = 0.86
+	# Over the sky, so it never hides the runway. Narrow enough to clear the status bar.
+	_speech.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_speech.anchor_left = 0.23
+	_speech.anchor_right = 0.77
 	_speech.offset_left = 0
 	_speech.offset_right = 0
-	_speech.offset_bottom = -10
-	_speech.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_speech.offset_top = 10
+	_speech.offset_bottom = 10
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	_speech.add_child(row)

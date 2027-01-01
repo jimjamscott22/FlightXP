@@ -8,7 +8,7 @@ var _dragging := false
 
 
 func _init() -> void:
-	super("pitch_input", "YOKE (drag)", Vector2(126, 126))
+	super("pitch_input", "YOKE (drag)", Vector2(126, 110))
 	tooltip_text = "Drag to move the yoke. Down is back, which raises the nose."
 
 

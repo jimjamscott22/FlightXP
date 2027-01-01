@@ -99,10 +99,10 @@ These would make it a failure even if everything technically worked:
 
 ```
 +------------------------------------------------------+
+|  "Forgetting something? Fuel shutoff, push it in."   |
 |                                                      |
 |            sky / horizon / runway (3D)               |
 |                                                      |
-|  "Forgetting something? Fuel shutoff, push it in."   |
 +------------------------------------------------------+
 | (AIRSPEED) (ATTITUDE) (ALTIMETER) (RPM) | CHECKLIST  |
 | (TURN)     (HEADING)  (CLIMB)   (engine | Start      |
