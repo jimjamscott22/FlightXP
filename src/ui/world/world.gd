@@ -9,6 +9,9 @@ const FEET := 3.28084
 const EYE := Vector3(0.0, -0.25, -0.8)  ## from the center of mass, in body meters
 const LOOKS: Dictionary[String, float] = {"forward": 0.0, "left": 90.0, "right": -90.0, "behind": 180.0}
 const GLANCE_DOWN := 3.0  ## degrees the head tips, to keep the runway in view
+const MARKER_GAP := 60.0  ## the most between two edge markers, in meters
+const MARKER_OUT := 1.5  ## from the pavement to a marker
+const MARKER_SIZE := Vector3(0.4, 0.9, 0.4)
 const SEGMENTS: Dictionary[String, String] = {"0": "abcdef", "2": "abged", "7": "abc", "9": "abcdfg"}
 
 var camera := Camera3D.new()
@@ -26,12 +29,25 @@ func _ready() -> void:
 	_build_sky()
 	_build_ground(world)
 	_build_landmarks(world)
+	_build_markers(world)
 	camera.keep_aspect = Camera3D.KEEP_WIDTH
 	camera.fov = 90.0
 	camera.near = 0.5
 	camera.far = 40000.0
 	add_child(camera)
 	camera.current = true
+
+
+## Where the markers stand along both runway edges, as (east, north).
+static func marker_spots(world: Dictionary) -> Array[Vector2]:
+	var length: float = world.runway.length_ft / FEET
+	var out: float = world.runway.width_ft / FEET / 2.0 + MARKER_OUT
+	var gaps := ceili(length / MARKER_GAP)
+	var spots: Array[Vector2] = []
+	for i in gaps + 1:
+		for side: float in [-1.0, 1.0]:
+			spots.append(Vector2(length * i / gaps, side * out))
+	return spots
 
 
 func follow(state: AirplaneState) -> void:
@@ -189,6 +205,29 @@ func _build_landmarks(world: Dictionary) -> void:
 		for i in 14:
 			_place(pine, clump + Vector2(random.randf_range(-70, 70), random.randf_range(-50, 50)),
 					0.0, Color("#3f6b3a"))
+
+
+## Low posts along the runway: something close and of one size, to judge the height
+## of a landing by.
+func _build_markers(world: Dictionary) -> void:
+	var post := BoxMesh.new()
+	post.size = MARKER_SIZE
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Look.CREAM
+	material.roughness = 1.0
+	post.material = material
+	var spots := marker_spots(world)
+	var many := MultiMesh.new()
+	many.transform_format = MultiMesh.TRANSFORM_3D
+	many.mesh = post
+	many.instance_count = spots.size()
+	for i in spots.size():
+		var at := Vector3(spots[i].x, MARKER_SIZE.y / 2.0, -spots[i].y)
+		many.set_instance_transform(i, Transform3D(Basis(), at))
+	var drawn := MultiMeshInstance3D.new()
+	drawn.name = "RunwayMarkers"
+	drawn.multimesh = many
+	add_child(drawn)
 
 
 ## A box standing on the ground (or on `base` meters). spot is (east, north).
