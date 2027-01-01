@@ -38,3 +38,49 @@ func test_camera_follows_the_airplane() -> void:
 	world.queue_free()
 	await _tree().process_frame
 	done()
+
+
+func test_markers_line_both_runway_edges() -> void:
+	var data := WorldData.load_world()
+	var spots := World.marker_spots(data)
+	var length: float = data.runway.length_ft / World.FEET
+	var half_width: float = data.runway.width_ft / World.FEET / 2.0
+	for side: float in [-1.0, 1.0]:
+		var easts: Array[float] = []
+		for spot in spots:
+			if signf(spot.y) == side:
+				easts.append(spot.x)
+				check(absf(spot.y) > half_width and absf(spot.y) < half_width + 3.0,
+						"just off the pavement: %s" % spot)
+		easts.sort()
+		check(easts.size() > 2, "a row on side %s" % side)
+		if easts.size() > 2:
+			near(easts[0], 0.0, 0.1, "from one end")
+			near(easts[-1], length, 0.1, "to the other")
+			for i in range(1, easts.size()):
+				check(easts[i] - easts[i - 1] <= 60.0, "no more than 60 m apart")
+	done()
+
+
+## They're there to judge height by, so they have to be in view when landing.
+func test_markers_are_in_view_on_the_runway() -> void:
+	var holder := SubViewport.new()
+	holder.size = Vector2i(1280, 326)
+	_tree().root.add_child(holder)
+	var world: World = (load("res://src/ui/world/world.tscn") as PackedScene).instantiate()
+	holder.add_child(world)
+	await _tree().process_frame
+	var drawn := world.find_child("RunwayMarkers", true, false) as MultiMeshInstance3D
+	var spots := World.marker_spots(WorldData.load_world())
+	check(drawn != null and drawn.multimesh.instance_count == spots.size(), "one drawn for each spot")
+	var sim := Simulation.new()
+	sim.place(400.0, 0.0, 3.0, 90.0, 60.0, 3.0)
+	world.follow(sim.state)
+	var seen := {-1.0: 0, 1.0: 0}
+	for spot in spots:
+		if world.camera.is_position_in_frustum(Vector3(spot.x, 0.3, -spot.y)):
+			seen[signf(spot.y)] += 1
+	check(seen[-1.0] > 3 and seen[1.0] > 3, "on both sides: %s" % seen)
+	holder.queue_free()
+	await _tree().process_frame
+	done()

@@ -65,9 +65,47 @@ func _words() -> String:
 	return all
 
 
+func test_the_title_screen() -> void:
+	await _open()
+	check(_main.screen is TitleScreen, "opens on the title")
+	if _main.screen is TitleScreen:
+		var title := _main.screen as TitleScreen
+		check(_words().contains("FlightXP"), "named")
+		check(_words().contains("not flight training"), "the notice is on the first screen")
+		check(_words().contains("Esc"), "says how to pause")
+		check(title.find_children("*", "Button", true, false).size() == 1, "one button")
+		_check_layout()
+		_check_airplane_beside(title)
+		await _press("Play")
+		check(_main.screen is Logbook, "Play goes to the logbook")
+	_main.queue_free()
+	await _frames()
+	done()
+
+
+## The airplane is the hero: all of it on screen, and none of it behind the words.
+func _check_airplane_beside(title: TitleScreen) -> void:
+	var card := title.card.get_global_rect()
+	var seen := Rect2()
+	var first := true
+	for node: Node in title.airplane.find_children("*", "MeshInstance3D", true, false):
+		var part := node as MeshInstance3D
+		var bounds := part.mesh.get_aabb()
+		for i in 8:
+			var corner := part.global_transform * bounds.get_endpoint(i)
+			check(not title.world.camera.is_position_behind(corner), "in front of the camera")
+			var at := title.world.camera.unproject_position(corner)
+			seen = Rect2(at, Vector2.ZERO) if first else seen.expand(at)
+			first = false
+	check(Rect2(Vector2.ZERO, _main.size).encloses(seen), "all of the airplane is on screen: %s" % seen)
+	check(not seen.intersects(card), "and beside the words: %s and %s" % [seen, card])
+	check(seen.size.x > _main.size.x * 0.35, "and large: %s" % seen.size)
+
+
 func test_the_whole_loop() -> void:
 	await _open()
-	check(_words().contains("not flight training"), "the notice is on the first screen")
+	await _press("Play")
+	check(_words().contains("not flight training"), "the notice is in the logbook too")
 	_check_layout()
 	await _press("Wake Her Up")
 	check(_words().contains("cold, dark, and parked"), "briefing")
@@ -89,6 +127,7 @@ func test_the_whole_loop() -> void:
 	await _press("Logbook")
 	check(_words().contains("100"), "the best grade stands")
 	await _reopen()
+	await _press("Play")
 	check(_words().contains("100"), "and survives closing the game")
 	_main.queue_free()
 	await _frames()
@@ -97,6 +136,7 @@ func test_the_whole_loop() -> void:
 
 func test_leaving_early() -> void:
 	await _open()
+	await _press("Play")
 	await _press("Wake Her Up")
 	await _press("Start")
 	(_main.screen as Flight).set_paused(true)
@@ -110,6 +150,7 @@ func test_leaving_early() -> void:
 
 func test_end_and_grade_once() -> void:
 	await _open()
+	await _press("Play")
 	await _press("Wake Her Up")
 	await _press("Start")
 	(_main.screen as Flight).set_paused(true)

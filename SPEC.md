@@ -116,7 +116,7 @@ These would make it a failure even if everything technically worked:
 
 ### A mission, start to finish
 
-1. **Pick a mission** from the logbook. It shows the best grade so far.
+1. **Press Play** on the title screen, then **pick a mission** from the logbook. It shows the best grade so far.
 2. **Read a short briefing:** the goal, the key speeds, and one tip.
 3. **Fly it.** Work the checklist, use the controls, watch the gauges.
 4. **Get a debrief:** grade, stars, and a timeline of what went well and what cost points, with the real reason each step matters.
