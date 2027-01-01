@@ -191,3 +191,19 @@ func test_the_coach_stays_above_the_horizon() -> void:
 					"%s: coach is clear of the status bar: %s" % [step.id, box])
 	await _close()
 	done()
+
+
+## Amber already means "on" or "selected", so "do this next" needs its own colour.
+func test_the_next_step_has_its_own_colour() -> void:
+	await _open()
+	var next: Label
+	for node: Node in _flight.panel.find_children("*", "Label", true, false):
+		if (node as Label).text.begins_with("[>]"):
+			next = node
+	check(next != null, "the checklist marks the next step")
+	if next != null:
+		var colour := next.get_theme_color("font_color")
+		for other: Color in [Look.AMBER, Look.GREEN, Look.YELLOW, Look.RED, Look.CREAM]:
+			check(not colour.is_equal_approx(other), "not a colour that means something else: %s" % colour)
+	await _close()
+	done()

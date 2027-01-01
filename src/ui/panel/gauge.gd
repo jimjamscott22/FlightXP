@@ -77,7 +77,7 @@ func _draw() -> void:
 		Style.HEADING: _draw_heading(center, radius - 4)
 		Style.TURN: _draw_turn(center, radius - 4)
 	if highlighted:
-		var glow := Look.AMBER
+		var glow := Look.NEXT
 		glow.a = 0.65 + 0.35 * cos(_pulse * 5.0)
 		draw_arc(center, radius - 1, 0, TAU, 64, glow, 5.0, true)
 

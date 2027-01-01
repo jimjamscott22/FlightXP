@@ -66,7 +66,7 @@ func refresh(referee: Referee, phase_ids: Array, coach: bool) -> void:
 			"missed": color = Look.RED
 		var mark := "[>]" if step.id == next and result == "pending" else MARKS[result]
 		if mark == "[>]":
-			color = Look.AMBER
+			color = Look.NEXT
 		row.text = "%s %s%s" % [mark, step.text, "  (click to check)" if step.kind == "look" else ""]
 		row.add_theme_color_override("font_color", color)
 	if next != _next:

@@ -82,6 +82,6 @@ func _draw_body() -> void:
 
 static func draw_highlight(on: Control, frame: Rect2, active: bool, pulse: float) -> void:
 	if active:
-		var glow := Look.AMBER
+		var glow := Look.NEXT
 		glow.a = 0.65 + 0.35 * cos(pulse * 5.0)
-		on.draw_style_box(Look.box(Color(Look.AMBER, 0.10), glow, 4, 4, 0), frame)
+		on.draw_style_box(Look.box(Color(Look.NEXT, 0.10), glow, 4, 4, 0), frame)
