@@ -9,6 +9,7 @@ var state := AirplaneState.new()
 var time := 0.0
 
 var _systems := Systems.new()
+var _flight := FlightModel.new()
 var _backlog := 0.0
 var _looks: Array[String] = []
 
@@ -30,6 +31,18 @@ func line_up() -> bool:
 		return false
 	state.lined_up = true
 	return true
+
+
+## Puts the airplane somewhere in the air, wings level, moving along its heading.
+func place(east_m: float, north_m: float, height_m: float, heading_deg: float,
+		airspeed_kt: float, pitch_deg: float) -> void:
+	state.position = Vector3(north_m, east_m, -height_m)
+	state.basis = FlightModel.attitude(heading_deg, pitch_deg)
+	state.velocity = Vector3(cos(deg_to_rad(heading_deg)), sin(deg_to_rad(heading_deg)), 0.0) \
+			* (airspeed_kt / FlightModel.KNOTS)
+	state.angular_velocity = Vector3.ZERO
+	state.on_ground = false
+	_flight.read(state)
 
 
 ## Moves a control. Returns false if the key or value makes no sense.
@@ -69,6 +82,7 @@ func take_looks() -> Array[String]:
 func tick() -> void:
 	time += TICK
 	_systems.step(state, TICK)
+	_flight.step(state, TICK)
 
 
 func run_for(seconds: float) -> void:

@@ -144,7 +144,7 @@ func test_empty_selected_tank() -> void:
 	sim.command("throttle", 1.0)
 	sim.command("fuel_selector", "LEFT")
 	sim.state.fuel_left_gal = 0.0
-	sim.state.airspeed_kt = 90.0
+	sim.place(0.0, 0.0, 1500.0, 90.0, 90.0, 0.0)
 	sim.run_for(18.0)
 	check(not sim.state.engine_running, "left tank is dry")
 	check(sim.state.rpm > 500, "propeller windmills")

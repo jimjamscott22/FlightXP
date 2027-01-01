@@ -48,9 +48,12 @@ var cut_mixture_in := ""  ## phase in which to stop the engine by mistake
 var skips: Array[String] = []
 var stop_before := ""  ## stop when this step comes up
 var stopped := false
+var sim: Simulation  ## for flying by hand, without a mission
 
 var _runner: MissionRunner
 var _was_running := false
+var _pitch_trim := 0.0  ## what the hand has learned to hold
+var _nose := NAN  ## the pitch attitude that gets the wanted speed or height
 
 
 func fly(runner: MissionRunner, careless := false) -> void:
@@ -144,3 +147,46 @@ func _restart() -> void:
 	_release_key_when_running()
 	_wait(2.0)
 	_move("throttle", throttle)
+
+
+# Flying. Call each of these once per tick. The gains are from the plan's prototype.
+
+
+## Holds a pitch attitude, in radians.
+func hold_pitch(target: float) -> void:
+	var state := sim.state
+	var error := target - deg_to_rad(state.pitch_deg)
+	_pitch_trim = clampf(_pitch_trim + 0.8 * error * Simulation.TICK, -1.0, 1.0)
+	sim.command("pitch_input", 3.0 * error - state.angular_velocity.y + _pitch_trim)
+
+
+## Holds an airspeed by raising the nose when fast and lowering it when slow.
+func hold_speed(knots: float) -> void:
+	var error := sim.state.airspeed_kt - knots
+	_steer_nose(0.0015 * error)
+	hold_pitch(_nose + 0.01 * error)
+
+
+## Holds a height above the ground by choosing a climb rate.
+func hold_height(feet: float) -> void:
+	var wanted := clampf((feet - sim.state.altitude_ft) * 6.0, -700.0, 700.0)
+	var error := wanted - sim.state.vertical_speed_fpm
+	_steer_nose(0.00003 * error)
+	hold_pitch(_nose + 0.0001 * error)
+
+
+func hold_bank(degrees: float) -> void:
+	var error := deg_to_rad(degrees - sim.state.bank_deg)
+	sim.command("roll_input", 2.0 * error - 0.6 * sim.state.angular_velocity.x)
+	sim.command("rudder_input", 3.0 * sim.state.sideslip_rad)
+
+
+func hold_heading(degrees: float) -> void:
+	var error := wrapf(degrees - sim.state.heading_deg, -180.0, 180.0)
+	hold_bank(clampf(1.2 * error, -25.0, 25.0))
+
+
+func _steer_nose(rate: float) -> void:
+	if is_nan(_nose):
+		_nose = deg_to_rad(sim.state.pitch_deg)
+	_nose = clampf(_nose + rate * Simulation.TICK, -0.35, 0.35)

@@ -98,6 +98,14 @@ var cleared_runway := false
 var touchdown_count := 0
 var broken_up := false
 
+# Where it is and how it moves: x north, y east, z down, meters. Not for checklists.
+var position := Vector3(0.0, 0.0, -1.13)
+var velocity := Vector3.ZERO
+var basis := Basis(Vector3(0, 0, 1), PI / 2.0)  ## body to world; starts facing east
+var angular_velocity := Vector3.ZERO  ## body: roll, pitch, yaw, radians per second
+var alpha_rad := 0.0
+var sideslip_rad := 0.0
+
 # Engine internals: not available to checklists
 var line_fuel := 40.0
 var prime_s := 0.0
