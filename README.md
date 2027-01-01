@@ -50,5 +50,6 @@ godot --headless -s tests/run_tests.gd -- referee   # only files whose name cont
 
 ## Design
 
+- [ROADMAP.md](ROADMAP.md): progress at a glance
 - [SPEC.md](SPEC.md): what the game is and why
 - [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md): how it gets built
