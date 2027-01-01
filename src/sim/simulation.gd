@@ -14,12 +14,17 @@ var _backlog := 0.0
 var _looks: Array[String] = []
 
 
+func _init() -> void:
+	_set_down(WorldData.load_world().pad)
+
+
 ## Starts over from the given control positions and readings.
 func reset(start: Dictionary) -> void:
 	state = AirplaneState.new()
 	time = 0.0
 	_backlog = 0.0
 	_looks = []
+	_set_down(WorldData.load_world().pad)
 	for key: String in start:
 		if AirplaneState.has_key(key) and not command(key, start[key]):
 			state.set(key, start[key])
@@ -29,7 +34,18 @@ func reset(start: Dictionary) -> void:
 func line_up() -> bool:
 	if not state.on_ground or not state.engine_running or state.lined_up:
 		return false
+	_set_down(WorldData.load_world().line_up)
 	state.lined_up = true
+	return true
+
+
+## Moves the airplane back to the pad. Only once it has landed and stopped.
+func clear_runway() -> bool:
+	if (state.cleared_runway or state.touchdown_count == 0 or not state.on_ground
+			or state.velocity.length() > 0.5):
+		return false
+	_set_down(WorldData.load_world().pad)
+	state.cleared_runway = true
 	return true
 
 
@@ -42,6 +58,18 @@ func place(east_m: float, north_m: float, height_m: float, heading_deg: float,
 			* (airspeed_kt / FlightModel.KNOTS)
 	state.angular_velocity = Vector3.ZERO
 	state.on_ground = false
+	state.armed = height_m - FlightModel.PARKED_HEIGHT > FlightModel.ARMED_HEIGHT
+	_flight.read(state)
+
+
+## Stands the airplane still on its wheels.
+func _set_down(spot: Dictionary) -> void:
+	state.position = Vector3(spot.north_m, spot.east_m, -FlightModel.PARKED_HEIGHT)
+	state.basis = FlightModel.attitude(spot.heading_deg, FlightModel.PARKED_PITCH_DEG)
+	state.velocity = Vector3.ZERO
+	state.angular_velocity = Vector3.ZERO
+	state.on_ground = true
+	state.armed = false
 	_flight.read(state)
 
 

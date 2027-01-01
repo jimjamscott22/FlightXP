@@ -105,6 +105,12 @@ var basis := Basis(Vector3(0, 0, 1), PI / 2.0)  ## body to world; starts facing 
 var angular_velocity := Vector3.ZERO  ## body: roll, pitch, yaw, radians per second
 var alpha_rad := 0.0
 var sideslip_rad := 0.0
+var touchdowns: Array[Dictionary] = []  ## each {fpm, east_ft, north_ft, airspeed_kt, bank_deg, pitch_deg}
+var armed := false  ## flown high enough that the next contact is a touchdown
+
+# Strain: not available to checklists
+var flap_strain_s := 0.0
+var overspeed_s := 0.0
 
 # Engine internals: not available to checklists
 var line_fuel := 40.0

@@ -20,6 +20,18 @@ const FEET := 3.28084  ## per meter
 const STILL_AIR := 3.0  ## below this speed the air angles mean nothing
 const HORN_MARGIN := 0.115  ## radians before the stall
 
+const PARKED_PITCH_DEG := 1.81  ## how the airplane sits on its wheels
+const WHEELS: Array[Vector3] = [Vector3(1.2, 0.0, 1.2), Vector3(-0.25, -1.3, 1.2), Vector3(-0.25, 1.3, 1.2)]
+const SPRING := 60000.0  ## newtons per meter of squash
+const DAMPING := 6000.0  ## newtons per meter per second
+const ROLLING := 0.03
+const WHEEL_BRAKES := 0.35  ## main wheels only
+const PARKING_BRAKE := 0.22  ## main wheels only
+const GRIP := 0.7  ## sideways
+const NOSE_WHEEL_DEG := 14.0
+const STOPPED := 0.2  ## meters per second
+const ARMED_HEIGHT := 3.0  ## meters up before a contact counts as a touchdown
+
 const LIFT_SLOPE := 5.0
 const FLAP_LIFT: Array[float] = [0.0, 0.30, 0.55, 0.75]
 const FLAP_DRAG: Array[float] = [0.0, 0.010, 0.025, 0.045]
@@ -27,8 +39,6 @@ const FLAP_MAX_LIFT: Array[float] = [1.88, 2.22, 2.50, 2.70]
 
 
 func step(state: AirplaneState, dt: float) -> void:
-	if state.on_ground:
-		return  # Wheels arrive in Task 10.
 	var force := Vector3.ZERO  # body
 	var moment := Vector3.ZERO  # body
 	var air := state.basis.transposed() * state.velocity
@@ -78,17 +88,77 @@ func step(state: AirplaneState, dt: float) -> void:
 	force.x += _thrust(state.power_fraction, maxf(air.x, 0.0), speed * KNOTS)
 
 	var world := state.basis * force + Vector3(0.0, 0.0, MASS * GRAVITY)
+	var push := Vector2(world.x, world.y).length()  # what tries to move it along the ground
+	var wheels := _wheels(state)
+	world += wheels.force
+	moment += wheels.moment
+	if wheels.touching and state.armed:
+		_touch_down(state)
 	state.velocity += world / MASS * dt
 	var spin := state.angular_velocity
 	spin += (moment - spin.cross(INERTIA * spin)) / INERTIA * dt
 	state.angular_velocity = spin
+	# Wheels at rest don't start rolling until the push beats their grip.
+	if wheels.touching and push < wheels.hold and Vector2(state.velocity.x, state.velocity.y).length() < STOPPED:
+		state.velocity.x = 0.0
+		state.velocity.y = 0.0
+		state.angular_velocity.z = 0.0
+		spin.z = 0.0
 	state.position += state.velocity * dt
 	if spin.length_squared() > 1e-12:
 		state.basis = (state.basis * Basis(spin.normalized(), spin.length() * dt)).orthonormalized()
 
-	state.stalled = alpha > stall_angle
-	state.stall_horn = alpha > stall_angle - HORN_MARGIN
-	read(state, aero_side)
+	state.on_ground = wheels.touching
+	state.stalled = alpha > stall_angle and not state.on_ground
+	state.stall_horn = alpha > stall_angle - HORN_MARGIN and not state.on_ground
+	read(state, aero_side + (state.basis.transposed() * wheels.force).y)
+	if not state.on_ground and -state.position.z - PARKED_HEIGHT > ARMED_HEIGHT:
+		state.armed = true
+
+
+## Springs, brakes, and steering: everything the ground does to the airplane.
+func _wheels(state: AirplaneState) -> Dictionary:
+	var total := Vector3.ZERO
+	var moment := Vector3.ZERO
+	var hold := 0.0
+	var touching := false
+	var forward := Vector3(state.basis.x.x, state.basis.x.y, 0.0).normalized()
+	var steer := state.rudder_input * deg_to_rad(NOSE_WHEEL_DEG) \
+			* lerpf(1.0, 0.1, clampf(state.airspeed_kt / 54.0, 0.0, 1.0))
+	for i in WHEELS.size():
+		var arm := WHEELS[i]
+		var depth := state.position.z + (state.basis * arm).z
+		if depth <= 0.0:
+			continue
+		var moving := state.velocity + state.basis * state.angular_velocity.cross(arm)
+		var load_force := maxf(SPRING * depth + DAMPING * moving.z, 0.0)
+		var main := i > 0
+		var friction := ROLLING
+		if main and state.wheel_brakes:
+			friction += WHEEL_BRAKES
+		if main and state.parking_brake:
+			friction += PARKING_BRAKE
+		var ahead := forward if main else forward.rotated(Vector3(0, 0, 1), steer)
+		var sideways := Vector3(-ahead.y, ahead.x, 0.0)
+		var force := Vector3(0.0, 0.0, -load_force)
+		force -= ahead * friction * load_force * clampf(moving.dot(ahead) / STOPPED, -1.0, 1.0)
+		force -= sideways * GRIP * load_force * clampf(moving.dot(sideways) / 0.5, -1.0, 1.0)
+		total += force
+		moment += arm.cross(state.basis.transposed() * force)
+		hold += friction * load_force
+		touching = true
+	return {"force": total, "moment": moment, "hold": hold, "touching": touching}
+
+
+## The first contact after a flight. Recorded before the ground has slowed anything.
+func _touch_down(state: AirplaneState) -> void:
+	state.armed = false
+	state.touchdowns.append({
+		"fpm": maxf(state.velocity.z * FEET * 60.0, 0.0),
+		"east_ft": state.position.y * FEET, "north_ft": state.position.x * FEET,
+		"airspeed_kt": state.airspeed_kt, "bank_deg": state.bank_deg, "pitch_deg": state.pitch_deg,
+	})
+	state.touchdown_count += 1
 
 
 ## Fills in what the instruments show from where the airplane is and how it moves.

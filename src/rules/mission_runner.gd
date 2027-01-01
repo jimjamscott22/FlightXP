@@ -71,6 +71,10 @@ func _pass_on(findings: Array[Dictionary]) -> void:
 
 
 func _check_for_end() -> void:
+	var crash := CrashRules.check(sim.state, WorldData.load_world(), mission.get("fields_allowed", false))
+	if crash != "":
+		_finish(crash)
+		return
 	if instructor.wants_pause:
 		return
 	if referee.current_phase() == null or _mission_ends():

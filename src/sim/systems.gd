@@ -15,6 +15,10 @@ const WINDMILL_KT := 50.0
 const WINDMILL_TIME := 2.0
 const MAGNETO_DROP := 100.0
 const FLAP_RATE := 5.0
+const FLAP_LIMIT_10 := 110.0  ## knots
+const FLAP_LIMIT_30 := 85.0
+const NEVER_EXCEED := 163.0
+const STRAIN_TIME := 3.0
 
 
 static func full_rpm(airspeed_kt: float) -> float:
@@ -34,6 +38,7 @@ func step(state: AirplaneState, dt: float) -> void:
 		_try_to_start(state, dt)
 	_turn_propeller(state, dt)
 	_move_flaps(state, dt)
+	_strain(state, dt)
 	_read_gauges(state, dt)
 
 
@@ -147,6 +152,21 @@ func _turn_propeller(state: AirplaneState, dt: float) -> void:
 func _move_flaps(state: AirplaneState, dt: float) -> void:
 	if state.master and not state.flaps_jammed:
 		state.flaps_deg = move_toward(state.flaps_deg, state.flaps_lever, FLAP_RATE * dt)
+
+
+## Too fast for too long breaks things.
+func _strain(state: AirplaneState, dt: float) -> void:
+	var flap_limit := INF
+	if state.flaps_deg > 10.0:
+		flap_limit = FLAP_LIMIT_30
+	elif state.flaps_deg > 0.0:
+		flap_limit = FLAP_LIMIT_10
+	state.flap_strain_s = state.flap_strain_s + dt if state.airspeed_kt > flap_limit else 0.0
+	if state.flap_strain_s >= STRAIN_TIME:
+		state.flaps_jammed = true
+	state.overspeed_s = state.overspeed_s + dt if state.airspeed_kt > NEVER_EXCEED else 0.0
+	if state.overspeed_s >= STRAIN_TIME:
+		state.broken_up = true
 
 
 func _read_gauges(state: AirplaneState, dt: float) -> void:
