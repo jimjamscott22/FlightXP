@@ -102,6 +102,22 @@ func _check_airplane_beside(title: TitleScreen) -> void:
 	check(seen.size.x > _main.size.x * 0.35, "and large: %s" % seen.size)
 
 
+## Only some controls have keys, and no key list is shown during a mission.
+func test_the_briefing_says_which_controls_have_keys() -> void:
+	await _open()
+	await _press("Play")
+	await _press("Wake Her Up")
+	var words := _words()
+	check(words.contains("Switches, the ignition key, the fuel selector, and Line Up need the mouse."),
+			"says what is mouse only")
+	for keys: String in ["Page Up / Down", "Home / End", "F / V", "T / G"]:
+		check(words.contains(keys), "names " + keys)
+	_check_layout()
+	_main.queue_free()
+	await _frames()
+	done()
+
+
 func test_the_whole_loop() -> void:
 	await _open()
 	await _press("Play")
