@@ -122,8 +122,12 @@ func _burn(state: AirplaneState, dt: float) -> void:
 		"RIGHT":
 			state.fuel_right_gal = maxf(state.fuel_right_gal - gallons, 0.0)
 		_:
-			state.fuel_left_gal = maxf(state.fuel_left_gal - gallons / 2.0, 0.0)
-			state.fuel_right_gal = maxf(state.fuel_right_gal - gallons / 2.0, 0.0)
+			# Half from each; what one tank can't give comes from the other.
+			var left := minf(gallons / 2.0, state.fuel_left_gal)
+			var right := minf(gallons - left, state.fuel_right_gal)
+			left = minf(gallons - right, state.fuel_left_gal)
+			state.fuel_left_gal -= left
+			state.fuel_right_gal -= right
 
 
 func _turn_propeller(state: AirplaneState, dt: float) -> void:

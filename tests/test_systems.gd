@@ -161,3 +161,16 @@ func test_fuel_burns_evenly_on_both() -> void:
 	check(sim.state.fuel_left_gal < left, "burning")
 	near(sim.state.fuel_left_gal, sim.state.fuel_right_gal, 0.001, "even")
 	done()
+
+
+func test_one_dry_tank_on_both_burns_full_flow_from_the_other() -> void:
+	for dry: String in ["fuel_left_gal", "fuel_right_gal"]:
+		var full := "fuel_right_gal" if dry == "fuel_left_gal" else "fuel_left_gal"
+		var sim := _running()
+		sim.command("throttle", 1.0)
+		sim.run_for(5.0)
+		sim.state.set(dry, 0.0)
+		sim.state.set(full, 20.0)
+		sim.run_for(60.0)
+		near(20.0 - float(sim.state.get(full)), sim.state.fuel_flow_gph / 60.0, 0.002, dry + " dry")
+	done()
