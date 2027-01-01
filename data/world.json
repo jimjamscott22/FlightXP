@@ -1,0 +1,17 @@
+{
+  "runway": { "length_ft": 5000, "width_ft": 100 },
+  "grounds": { "side_ft": 800, "end_ft": 1000 },
+  "pad": { "north_m": -45, "east_m": 30, "heading_deg": 90 },
+  "line_up": { "north_m": 0, "east_m": 30, "heading_deg": 90 },
+  "landmarks": {
+    "lake": { "north_m": 2500, "east_m": -1200, "radius_m": 450 },
+    "town": { "north_m": -900, "east_m": 2100, "size_m": 600 },
+    "road": { "east_m": -700, "width_m": 14 },
+    "water_tower": { "north_m": 420, "east_m": 1750, "height_m": 40 }
+  },
+  "fields": [
+    { "north_m": 800, "east_m": -2500, "length_m": 600, "width_m": 260 },
+    { "north_m": 2700, "east_m": 800, "length_m": 500, "width_m": 300 },
+    { "north_m": -1300, "east_m": -100, "length_m": 550, "width_m": 250 }
+  ]
+}

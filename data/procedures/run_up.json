@@ -1,0 +1,259 @@
+{
+  "id": "run_up",
+  "title": "Run-up",
+  "ordered": true,
+  "needs_engine": true,
+  "ends_when_complete": true,
+  "ends_when": {
+    "key": "lined_up",
+    "op": "==",
+    "value": true
+  },
+  "steps": [
+    {
+      "id": "runup_mixture",
+      "text": "Mixture: rich",
+      "kind": "do",
+      "control": "mixture",
+      "when": {
+        "key": "mixture",
+        "op": ">=",
+        "value": 0.95
+      },
+      "why": "The engine is about to work hard, and extra fuel helps keep it cool."
+    },
+    {
+      "id": "runup_rpm",
+      "text": "Throttle: 1,800 RPM",
+      "kind": "do",
+      "control": "throttle",
+      "when": {
+        "key": "rpm",
+        "between": [
+          1700,
+          1900
+        ],
+        "for_seconds": 2
+      },
+      "why": "Problems that hide at idle tend to show up at this power.",
+      "no_skip_to": true
+    },
+    {
+      "id": "magneto_right",
+      "text": "Key: Right",
+      "kind": "do",
+      "control": "ignition",
+      "when": {
+        "key": "ignition",
+        "op": "==",
+        "value": "R"
+      },
+      "why": "The engine has two separate spark systems, called magnetos. This runs it on just the right one."
+    },
+    {
+      "id": "magneto_right_look",
+      "text": "RPM: check the drop on Right",
+      "kind": "look",
+      "control": "rpm",
+      "when": {
+        "all": [
+          {
+            "key": "ignition",
+            "op": "==",
+            "value": "R"
+          },
+          {
+            "key": "rpm",
+            "between": [
+              1500,
+              1850
+            ]
+          }
+        ]
+      },
+      "why": "A small drop is normal. More than 150 RPM means that spark system is sick.",
+      "needs": [
+        {
+          "when": {
+            "key": "rpm",
+            "between": [
+              1500,
+              1950
+            ]
+          },
+          "text": "Throttle: 1,800 RPM",
+          "control": "throttle"
+        },
+        {
+          "when": {
+            "key": "ignition",
+            "op": "==",
+            "value": "R"
+          },
+          "text": "Key: Right",
+          "control": "ignition"
+        }
+      ]
+    },
+    {
+      "id": "magneto_both_first",
+      "text": "Key: Both",
+      "kind": "do",
+      "control": "ignition",
+      "when": {
+        "key": "ignition",
+        "op": "==",
+        "value": "BOTH"
+      },
+      "why": "Back to Both between checks, so the engine recovers before the next one."
+    },
+    {
+      "id": "magneto_left",
+      "text": "Key: Left",
+      "kind": "do",
+      "control": "ignition",
+      "when": {
+        "key": "ignition",
+        "op": "==",
+        "value": "L"
+      },
+      "why": "Same test, other spark system."
+    },
+    {
+      "id": "magneto_left_look",
+      "text": "RPM: check the drop on Left",
+      "kind": "look",
+      "control": "rpm",
+      "when": {
+        "all": [
+          {
+            "key": "ignition",
+            "op": "==",
+            "value": "L"
+          },
+          {
+            "key": "rpm",
+            "between": [
+              1500,
+              1850
+            ]
+          }
+        ]
+      },
+      "why": "The two drops should be within 50 RPM of each other.",
+      "needs": [
+        {
+          "when": {
+            "key": "rpm",
+            "between": [
+              1500,
+              1950
+            ]
+          },
+          "text": "Throttle: 1,800 RPM",
+          "control": "throttle"
+        },
+        {
+          "when": {
+            "key": "ignition",
+            "op": "==",
+            "value": "L"
+          },
+          "text": "Key: Left",
+          "control": "ignition"
+        }
+      ]
+    },
+    {
+      "id": "magneto_both_last",
+      "text": "Key: Both",
+      "kind": "hold",
+      "control": "ignition",
+      "when": {
+        "key": "ignition",
+        "op": "==",
+        "value": "BOTH"
+      },
+      "critical": true,
+      "catch": "Key back to Both. Flying on one magneto is a choice, and not a good one.",
+      "why": "Leaving on one magneto costs you power and your spare."
+    },
+    {
+      "id": "oil_green",
+      "text": "Oil pressure: in the green",
+      "kind": "look",
+      "control": "oil_pressure_psi",
+      "when": {
+        "key": "oil_pressure_psi",
+        "between": [
+          50,
+          90
+        ]
+      },
+      "why": "Green means the oil is doing its job under load."
+    },
+    {
+      "id": "vacuum_green",
+      "text": "Vacuum: in the green",
+      "kind": "look",
+      "control": "vacuum_inhg",
+      "when": {
+        "key": "vacuum_inhg",
+        "between": [
+          4.5,
+          5.5
+        ]
+      },
+      "why": "Vacuum spins the attitude and heading gauges. No vacuum, no idea which way is up in a cloud.",
+      "needs": [
+        {
+          "when": {
+            "key": "rpm",
+            "op": ">",
+            "value": 900
+          },
+          "text": "Throttle: 1,000 RPM",
+          "control": "throttle"
+        }
+      ]
+    },
+    {
+      "id": "throttle_idle",
+      "text": "Throttle: idle",
+      "kind": "do",
+      "control": "throttle",
+      "when": {
+        "all": [
+          {
+            "key": "rpm",
+            "op": "<=",
+            "value": 850
+          },
+          {
+            "key": "engine_running",
+            "op": "==",
+            "value": true
+          }
+        ]
+      },
+      "why": "This proves the engine keeps running at idle, which you'll want on landing.",
+      "no_skip_to": true
+    },
+    {
+      "id": "throttle_1000",
+      "text": "Throttle: 1,000 RPM",
+      "kind": "do",
+      "control": "throttle",
+      "when": {
+        "key": "rpm",
+        "between": [
+          950,
+          1100
+        ],
+        "for_seconds": 2
+      },
+      "why": "A little above idle keeps the spark plugs clean while you wait.",
+      "no_skip_to": true
+    }
+  ]
+}

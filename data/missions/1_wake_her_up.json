@@ -1,0 +1,15 @@
+{
+  "id": "wake_her_up",
+  "number": 1,
+  "title": "Wake Her Up",
+  "briefing": "She's cold, dark, and parked. Bring her to life, check that everything works, then press Line Up when you're ready for the runway.",
+  "tip": "Prime with the pump on and the mixture rich until fuel flow holds for three seconds. Then pull the mixture back to cut-off before you turn the key.",
+  "speeds": [],
+  "start": {
+    "parking_brake": true,
+    "fuel_selector": "RIGHT",
+    "fuel_shutoff_in": false
+  },
+  "phases": ["before_start", "engine_start", "after_start", "run_up", "before_takeoff"],
+  "weights": { "procedure": 100 }
+}
