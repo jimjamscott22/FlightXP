@@ -175,3 +175,15 @@ func test_heading_dial_turns_the_short_way() -> void:
 	gauge.queue_free()
 	await _tree().process_frame
 	done()
+
+
+func test_heading_dial_settles_on_the_heading() -> void:
+	var gauge := Gauge.new("heading_deg", "HEADING")
+	gauge.style = Gauge.Style.HEADING
+	for heading: float in [90.0, 92.0]:  # a long swing, then a small correction
+		gauge.show_value(heading)
+		for frame in 180:
+			gauge._process(1.0 / 60.0)
+		near(gauge.shown(), heading, 0.1, "card reads %s" % heading)
+	gauge.free()
+	done()

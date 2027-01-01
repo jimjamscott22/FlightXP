@@ -39,7 +39,7 @@ func _process(delta: float) -> void:
 	var ease_by := 1.0 - exp(-delta / maxf(smoothing, 0.001))
 	var behind := absf(target - _shown)
 	if style == Style.HEADING:
-		behind = absf(angle_difference(deg_to_rad(_shown), deg_to_rad(target)))
+		behind = absf(rad_to_deg(angle_difference(deg_to_rad(_shown), deg_to_rad(target))))
 	if behind > (max_value - min_value) * 0.0005 or absf(second - _shown_second) > 0.01:
 		if style == Style.HEADING:  # turn through north, not all the way round
 			_shown = fposmod(rad_to_deg(lerp_angle(deg_to_rad(_shown), deg_to_rad(target), ease_by)), 360.0)
