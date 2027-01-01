@@ -26,7 +26,17 @@ func _ready() -> void:
 
 func bind(runner: MissionRunner) -> void:
 	_runner = runner
+	if runner.mission.get("free", false):
+		_checklist.show_keys()
 	refresh()
+
+
+func checklist_shown() -> bool:
+	return _checklist.visible
+
+
+func toggle_checklist() -> void:
+	_checklist.visible = not _checklist.visible
 
 
 ## The widget for a control or reading, or null.
@@ -181,6 +191,7 @@ func _build_levers() -> Container:
 	_widgets["roll_input"] = _yoke
 	_yoke.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_line_up.custom_minimum_size = Vector2(108, 0)
+	_line_up.focus_mode = Control.FOCUS_NONE  # so no key presses it by accident
 	_line_up.tooltip_text = "Move onto the runway. The engine has to be running."
 	_line_up.pressed.connect(func() -> void:
 		if _runner != null:

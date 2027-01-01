@@ -19,8 +19,9 @@ static func check(state: AirplaneState, world: Dictionary, fields_allowed: bool)
 			return posture
 		if not _on_airport(touchdown, world) and not (fields_allowed and _in_field(touchdown, world)):
 			return "Came down off the airport, where there's no room to stop."
+	# Rolling over onto a wing counts. Dipping the nose while braking doesn't.
 	if state.on_ground:
-		var posture := _posture(state.bank_deg, state.pitch_deg)
+		var posture := _posture(state.bank_deg, 0.0)
 		if posture != "":
 			return posture
 	# The wheels are the only thing that holds the airplane up.

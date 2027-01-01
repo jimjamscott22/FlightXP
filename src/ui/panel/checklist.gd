@@ -30,6 +30,24 @@ func _init() -> void:
 	column.add_child(_scroll)
 
 
+## Free Flight has no checklist, so the space lists the keys instead.
+func show_keys() -> void:
+	_shown_phase = null
+	_labels.clear()
+	_heading.text = "Free Flight"
+	_progress.text = "Nothing is graded. Have fun."
+	for row in _rows.get_children():
+		row.queue_free()
+	for text: String in ["Release the park brake, press Line Up, then full power. Lift the nose at 55 knots.",
+			"Arrows: yoke (down raises the nose)", "Z / X: rudder", "Page Up / Down: throttle",
+			"Home / End: mixture", "F / V: flaps up / down", "T / G: trim nose down / up",
+			"B: wheel brakes", "Hold Q / E / S: look left, right, back", "C: hide this", "Esc: pause"]:
+		var row := Look.label(text, 14)
+		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_rows.add_child(row)
+
+
 func refresh(referee: Referee, phase_ids: Array, coach: bool) -> void:
 	var phase := referee.current_phase()
 	if phase == null:

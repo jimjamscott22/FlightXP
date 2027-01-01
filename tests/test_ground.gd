@@ -151,3 +151,18 @@ func test_clear_runway_after_landing() -> void:
 	near(sim.state.north_ft, -45.0 * FT, 1.0, "back on the pad")
 	check(not sim.clear_runway(), "only once")
 	done()
+
+
+func test_the_tail_stops_the_nose() -> void:
+	var sim := _on_runway()
+	sim.command("throttle", 1.0)
+	sim.command("pitch_input", 1.0)
+	var highest := 0.0
+	for i in roundi(30.0 / Simulation.TICK):
+		sim.tick()
+		if not sim.state.on_ground:
+			break
+		highest = maxf(highest, sim.state.pitch_deg)
+	check(not sim.state.on_ground, "still flies off")
+	check(highest > 8.0 and highest < 16.0, "the tail touches first: %s degrees" % highest)
+	done()

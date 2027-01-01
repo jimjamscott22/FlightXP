@@ -30,6 +30,7 @@ func _ready() -> void:
 func show_logbook(notice := "") -> void:
 	var logbook := Logbook.new()
 	logbook.chosen.connect(show_briefing)
+	logbook.free_chosen.connect(fly_free)
 	_swap(logbook)
 	logbook.setup(_missions, progress, notice)
 
@@ -43,11 +44,22 @@ func show_briefing(mission: Dictionary) -> void:
 
 
 func fly(mission: Dictionary) -> void:
-	var flight: Flight = (load("res://src/ui/flight.tscn") as PackedScene).instantiate()
+	var flight := _new_flight()
 	flight.finished.connect(_on_finished.bind(mission))
+	flight.begin(mission, Instructor.Help.COACH)
+
+
+func fly_free() -> void:
+	_new_flight().begin_free()
+
+
+func _new_flight() -> Flight:
+	var flight: Flight = (load("res://src/ui/flight.tscn") as PackedScene).instantiate()
+	flight.settings = progress.settings
+	flight.settings_changed.connect(func() -> void: progress.save_to(save_path))
 	flight.left.connect(show_logbook)
 	_swap(flight)
-	flight.begin(mission, Instructor.Help.COACH)
+	return flight
 
 
 func _on_finished(outcome: Dictionary, mission: Dictionary) -> void:

@@ -3,6 +3,7 @@ extends Control
 ## The first screen: pick a mission, see your best.
 
 signal chosen(mission: Dictionary)
+signal free_chosen
 
 const LATER: Array[String] = ["", "Up We Go", "Back to Earth", "Once Around", "It's Gotten Quiet"]
 
@@ -25,6 +26,15 @@ func setup(missions: Array[Dictionary], progress: Progress, notice: String) -> v
 		var button := _add_row(column, number, mission, progress)
 		if first == null and not button.disabled:
 			first = button
+	var free := Look.button("Free Flight", 19)
+	free.custom_minimum_size = Vector2(300, 46)
+	free.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	free.pressed.connect(func() -> void: free_chosen.emit())
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 16)
+	column.add_child(row)
+	row.add_child(free)
+	row.add_child(Look.label("Always open. Nothing is graded.", 15, Look.MUTED))
 	if first != null:
 		first.grab_focus.call_deferred()
 

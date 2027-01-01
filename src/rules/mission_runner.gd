@@ -2,6 +2,17 @@ class_name MissionRunner
 extends RefCounted
 ## Runs one attempt at a mission, from the starting position to the grade.
 
+## Not a mission: nothing to check and nothing to finish. Starts on the pad, engine warm.
+const FREE_FLIGHT: Dictionary = {
+	"id": "free_flight", "title": "Free Flight", "free": true, "phases": [], "weights": {},
+	"start": {
+		"master": true, "avionics": true, "beacon": true, "belts_fastened": true,
+		"fuel_selector": "BOTH", "fuel_shutoff_in": true, "mixture": 1.0, "ignition": "BOTH",
+		"throttle": 0.1875, "parking_brake": true, "engine_running": true, "rpm": 1000.0,
+		"oil_pressure_psi": 60.0, "oil_temp_f": 120.0,
+	},
+}
+
 var sim := Simulation.new()
 var referee := Referee.new()
 var scorekeeper := Scorekeeper.new()
@@ -28,7 +39,7 @@ func start(new_mission: Dictionary, rng_seed: int, help := Instructor.Help.COACH
 	assert(loader.errors.is_empty(), "\n".join(loader.errors))
 	if mission.has("ends_when"):
 		_ends_when = Condition.parse(mission.ends_when, loader.errors, mission.id)
-	_ends_from = mission.get("ends_from_phase", mission.phases[0])
+	_ends_from = mission.get("ends_from_phase", "" if _phases.is_empty() else _phases[0].id)
 	_was_running = sim.state.engine_running
 	referee.setup(_phases, sim.state)
 	instructor.react([], referee)
@@ -75,7 +86,7 @@ func _check_for_end() -> void:
 	if crash != "":
 		_finish(crash)
 		return
-	if instructor.wants_pause:
+	if mission.get("free", false) or instructor.wants_pause:
 		return
 	if referee.current_phase() == null or _mission_ends():
 		_finish("")

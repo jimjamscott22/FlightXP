@@ -119,3 +119,18 @@ func test_a_crash_ends_the_mission() -> void:
 		check(runner.outcome.stars == 0, "and no stars")
 		check(not runner.outcome.lines.is_empty(), "but a full debrief")
 	done()
+
+
+func test_rough_handling_on_the_ground_is_not_a_crash() -> void:
+	var sim := Simulation.new()
+	start_engine(sim)
+	sim.command("parking_brake", false)
+	sim.line_up()
+	sim.command("pitch_input", -1.0)
+	sim.command("throttle", 1.0)
+	for i in roundi(30.0 / Simulation.TICK):
+		sim.tick()
+		if _reason(sim.state) != "":
+			break
+	check(_reason(sim.state) == "", "pushing forward under power: " + _reason(sim.state))
+	done()

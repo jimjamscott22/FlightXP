@@ -22,6 +22,8 @@ const HORN_MARGIN := 0.115  ## radians before the stall
 
 const PARKED_PITCH_DEG := 1.81  ## how the airplane sits on its wheels
 const WHEELS: Array[Vector3] = [Vector3(1.2, 0.0, 1.2), Vector3(-0.25, -1.3, 1.2), Vector3(-0.25, 1.3, 1.2)]
+const TAIL := Vector3(-4.5, 0.0, 0.22)  ## stops the nose near 13 degrees
+const TAIL_DRAG := 0.3
 const SPRING := 60000.0  ## newtons per meter of squash
 const DAMPING := 6000.0  ## newtons per meter per second
 const ROLLING := 0.03
@@ -125,20 +127,21 @@ func _wheels(state: AirplaneState) -> Dictionary:
 	var forward := Vector3(state.basis.x.x, state.basis.x.y, 0.0).normalized()
 	var steer := state.rudder_input * deg_to_rad(NOSE_WHEEL_DEG) \
 			* lerpf(1.0, 0.1, clampf(state.airspeed_kt / 54.0, 0.0, 1.0))
-	for i in WHEELS.size():
-		var arm := WHEELS[i]
+	var contacts := WHEELS + ([TAIL] as Array[Vector3])
+	for i in contacts.size():
+		var arm := contacts[i]
 		var depth := state.position.z + (state.basis * arm).z
 		if depth <= 0.0:
 			continue
 		var moving := state.velocity + state.basis * state.angular_velocity.cross(arm)
 		var load_force := maxf(SPRING * depth + DAMPING * moving.z, 0.0)
-		var main := i > 0
-		var friction := ROLLING
+		var main := i == 1 or i == 2
+		var friction := TAIL_DRAG if arm == TAIL else ROLLING
 		if main and state.wheel_brakes:
 			friction += WHEEL_BRAKES
 		if main and state.parking_brake:
 			friction += PARKING_BRAKE
-		var ahead := forward if main else forward.rotated(Vector3(0, 0, 1), steer)
+		var ahead := forward.rotated(Vector3(0, 0, 1), steer) if i == 0 else forward
 		var sideways := Vector3(-ahead.y, ahead.x, 0.0)
 		var force := Vector3(0.0, 0.0, -load_force)
 		force -= ahead * friction * load_force * clampf(moving.dot(ahead) / STOPPED, -1.0, 1.0)
@@ -146,7 +149,7 @@ func _wheels(state: AirplaneState) -> Dictionary:
 		total += force
 		moment += arm.cross(state.basis.transposed() * force)
 		hold += friction * load_force
-		touching = true
+		touching = touching or arm != TAIL  # a dragging tail isn't "on the ground"
 	return {"force": total, "moment": moment, "hold": hold, "touching": touching}
 
 

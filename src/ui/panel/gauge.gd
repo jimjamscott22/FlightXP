@@ -37,10 +37,21 @@ func _process(delta: float) -> void:
 	super(delta)
 	var target := float(value) if value != null else 0.0
 	var ease_by := 1.0 - exp(-delta / maxf(smoothing, 0.001))
-	if absf(target - _shown) > (max_value - min_value) * 0.0005 or absf(second - _shown_second) > 0.01:
-		_shown = lerpf(_shown, target, ease_by)
+	var behind := absf(target - _shown)
+	if style == Style.HEADING:
+		behind = absf(angle_difference(deg_to_rad(_shown), deg_to_rad(target)))
+	if behind > (max_value - min_value) * 0.0005 or absf(second - _shown_second) > 0.01:
+		if style == Style.HEADING:  # turn through north, not all the way round
+			_shown = fposmod(rad_to_deg(lerp_angle(deg_to_rad(_shown), deg_to_rad(target), ease_by)), 360.0)
+		else:
+			_shown = lerpf(_shown, target, ease_by)
 		_shown_second = lerpf(_shown_second, second, ease_by)
 		queue_redraw()
+
+
+## What the needle or card reads right now, which lags a little behind.
+func shown() -> float:
+	return _shown
 
 
 func _gui_input(event: InputEvent) -> void:

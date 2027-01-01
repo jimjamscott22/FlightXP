@@ -7,14 +7,30 @@ A retro flight game where you win by doing what a real Cessna 172S pilot would d
 
 ## What's playable
 
-**Stage 1: Cold start.** One mission, "Wake Her Up": start the engine, run the checks, and get graded. The view out the front is a placeholder, and there's no sound yet. Flying comes in Stage 2.
+**Stage 1: Cold start.** "Wake Her Up": start the engine, run the checks, and get graded.
 
-Everything works with the mouse:
+**Stage 2: First flight.** Free Flight: take off, fly around the airport, and land, with working gauges, a view out the window, and sound. Nothing is graded. Graded flying missions come in Stage 3.
 
-- Click switches, drag levers, and hold the key at Start until the engine catches.
-- Click a gauge, or the name on a control, to check it.
-- The mouse wheel nudges a lever. Hold Shift for smaller steps.
-- Press Esc to pause.
+## Controls
+
+| Action | Keys |
+|---|---|
+| Pitch and roll | Arrow keys (down raises the nose) |
+| Rudder | Z / X |
+| Throttle | Page Up / Page Down |
+| Mixture | Home / End |
+| Flaps up / down | F / V |
+| Trim nose down / up | T / G |
+| Wheel brakes | B (hold) |
+| Look left / right / behind | Q / E / S (hold) |
+| Show or hide the checklist | C |
+| Pause | Esc |
+
+Every panel control also works by mouse: click switches, drag levers, and hold the key at Start until the engine catches. Click a gauge, or the name on a control, to check it. The mouse wheel nudges a lever (Shift for smaller steps).
+
+The pause menu can invert pitch and turn off **turn assist**, which works the rudder for you in the air.
+
+**A first flight:** open Free Flight, release the park brake, press **Line Up**, give it full throttle, and pull gently at 55 knots.
 
 ## Run it
 
