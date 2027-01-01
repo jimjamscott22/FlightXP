@@ -201,6 +201,7 @@ Systems are simulated, so consequences happen because the plane works that way. 
 | Leave the parking brake on | Long, slow takeoff roll, possibly off the end of the runway |
 | Exceed a flap speed limit for 3 seconds | Flaps jam where they are |
 | Exceed 163 knots for 3 seconds | The airplane breaks up. Mission over |
+| Hit a building, a tree, or the water tower | Crash. Mission over |
 | Fly too slowly | Stall horn from 5–10 knots above the stall, then the nose drops |
 
 ## 6. Procedures

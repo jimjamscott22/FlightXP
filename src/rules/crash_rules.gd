@@ -11,6 +11,9 @@ const FEET := 3.28084
 static func check(state: AirplaneState, world: Dictionary, fields_allowed: bool) -> String:
 	if state.broken_up:
 		return "The airplane broke up. It was going far faster than it is built to."
+	var struck := Scenery.hit(state, world)
+	if struck != "":
+		return struck
 	for touchdown in state.touchdowns:
 		if touchdown.fpm > HARDEST_FPM:
 			return "Hit the ground at %d feet per minute. The wheels can't take that." % roundi(touchdown.fpm)
