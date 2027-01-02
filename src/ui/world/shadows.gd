@@ -59,6 +59,12 @@ static func _outline(part: Scenery.Part, sun: Vector3) -> PackedVector2Array:
 			for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
 				drop.call(corner * half, 0.0)
 				drop.call(corner * half, part.size.y)
+		Scenery.Shape.GABLE:
+			for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+				drop.call(corner * half, 0.0)
+			var ridge := Vector2(half.x, 0.0) if part.along_east else Vector2(0.0, half.y)
+			drop.call(ridge, part.size.y)
+			drop.call(-ridge, part.size.y)
 		Scenery.Shape.CONE:
 			drop.call(Vector2.ZERO, part.size.y)
 			for i in RING:

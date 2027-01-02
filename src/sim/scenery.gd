@@ -4,7 +4,7 @@ extends RefCounted
 ## them and the crash rules test against them, so what you see is what you can hit.
 ## Positions are in meters: east and north as in world.json, and height up.
 
-enum Shape { BOX, CONE, BALL }
+enum Shape { BOX, CONE, BALL, GABLE }  ## a gable is a pitched roof
 
 const SEED := 1981
 const SPACING := 0.5  ## between the points that are tested along the wing and body
@@ -22,7 +22,8 @@ class Part:
 	var north: float
 	var base: float  ## height of its underside
 	var size: Vector3  ## across east, up, across north
-	var tint := 0  ## which of several wall paints
+	var tint := 0  ## which of several paints
+	var along_east := false  ## which way a gable's ridge runs
 
 	func _init(a_shape: Shape, a_kind: String, a_name: String, spot: Vector2, a_base: float, a_size: Vector3) -> void:
 		shape = a_shape
@@ -46,6 +47,10 @@ class Part:
 		match shape:
 			Shape.CONE:
 				return across.length() <= size.x / 2.0 * (1.0 - up / size.y)
+			Shape.GABLE:
+				var slope := 1.0 - up / size.y  # how much of the width is left this high
+				return (absf(across.x) <= size.x / 2.0 * (1.0 if along_east else slope)
+						and absf(across.y) <= size.z / 2.0 * (slope if along_east else 1.0))
 			Shape.BALL:
 				var flat := across.length() / (size.x / 2.0)
 				var tall := up / (size.y / 2.0) - 1.0
@@ -108,11 +113,14 @@ static func _lay_out(world: Dictionary) -> Array[Part]:
 			var walls := Part.new(Shape.BOX, "wall", "a building", spot, 0.0, size)
 			walls.tint = random.randi() % 4
 			made.append(walls)
-			made.append(Part.new(Shape.BOX, "roof", "a building", spot, size.y, Vector3(size.x + 2, 2.5, size.z + 2)))
+			made.append(_roof("roof", "a building", walls))
 	var pad: Dictionary = world.pad
 	var hangar := Vector2(pad.east_m - 5.0, pad.north_m - 60.0)  # out of the forward view
-	made.append(Part.new(Shape.BOX, "hangar", "the hangar", hangar, 0.0, Vector3(30, 9, 22)))
-	made.append(Part.new(Shape.BOX, "hangar_roof", "the hangar", hangar, 9.0, Vector3(32, 1.5, 24)))
+	var shed := Part.new(Shape.BOX, "hangar", "the hangar", hangar, 0.0, Vector3(30, 9, 22))
+	made.append(shed)
+	var shed_roof := _roof("hangar_roof", "the hangar", shed)
+	shed_roof.along_east = false  # a gable end over the door, which faces the pad
+	made.append(shed_roof)
 	var tower: Dictionary = landmarks.water_tower
 	var foot := Vector2(tower.east_m, tower.north_m)
 	for leg: Vector2 in [Vector2(-5, -5), Vector2(5, -5), Vector2(-5, 5), Vector2(5, 5)]:
@@ -124,5 +132,21 @@ static func _lay_out(world: Dictionary) -> Array[Part]:
 	for clump in clumps:
 		for i in 14:
 			var spot := clump + Vector2(random.randf_range(-70, 70), random.randf_range(-50, 50))
-			made.append(Part.new(Shape.CONE, "tree", "the trees", spot, 0.0, Vector3(8, 11, 8)))
+			made.append(Part.new(Shape.BOX, "trunk", "the trees", spot, 0.0, Vector3(1.2, 3.0, 1.2)))
+			# Two tiers of branches, as (height of the underside, width, height).
+			for tier: Vector3 in [Vector3(2.0, 8.0, 6.5), Vector3(5.0, 6.0, 6.0)]:
+				var branches := Part.new(Shape.CONE, "tree", "the trees", spot, tier.x, Vector3(tier.y, tier.z, tier.y))
+				branches.tint = i % 3
+				made.append(branches)
 	return made
+
+
+## A pitched roof over some walls, its ridge along their longer side.
+static func _roof(kind: String, called: String, walls: Part) -> Part:
+	var spot := Vector2(walls.east, walls.north)
+	var across := minf(walls.size.x, walls.size.z) + 2.0
+	var size := Vector3(walls.size.x + 2.0, clampf(across * 0.22, 3.0, 7.0), walls.size.z + 2.0)  # with eaves
+	var roof := Part.new(Shape.GABLE, kind, called, spot, walls.size.y, size)
+	roof.along_east = walls.size.x > walls.size.z
+	roof.tint = walls.tint  # its gable ends match the walls
+	return roof
