@@ -6,8 +6,8 @@ const MARKS: Dictionary[String, String] = {
 	"done": "[x]", "late": "[~]", "fixed": "[~]", "missed": "[!]", "pending": "[ ]",
 }
 
-var _heading := Look.label("", 18, Look.AMBER)
-var _progress := Look.label("", 13, Look.MUTED)
+var _heading := Look.label("", 20, Look.AMBER)
+var _progress := Look.label("", 15, Look.MUTED)
 var _rows := VBoxContainer.new()
 var _scroll := ScrollContainer.new()
 var _shown_phase: Procedure
@@ -38,11 +38,12 @@ func show_keys() -> void:
 	_progress.text = "Nothing is graded. Have fun."
 	for row in _rows.get_children():
 		row.queue_free()
-	for text: String in ["Release the park brake, press Line Up, then full power. Lift the nose at 55 knots.",
+	_rows.add_theme_constant_override("separation", 2)  # so every key shows at once
+	for text: String in ["Brake off, Line Up, full power. Lift the nose at 55 knots.",
 			"Arrows: yoke (down raises the nose)", "Z / X: rudder", "Page Up / Down: throttle",
 			"Home / End: mixture", "F / V: flaps up / down", "T / G: trim nose down / up",
-			"B: wheel brakes", "Hold Q / E / S: look left, right, back", "C: hide this", "Esc: pause"]:
-		var row := Look.label(text, 14)
+			"B: wheel brakes", "Hold Q / E / S: look left, right, back", "C: hide this    Esc: pause"]:
+		var row := Look.label(text, 16)
 		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_rows.add_child(row)
@@ -84,8 +85,9 @@ func _build(phase: Procedure, phase_ids: Array) -> void:
 	_labels.clear()
 	for row in _rows.get_children():
 		row.queue_free()
+	_rows.add_theme_constant_override("separation", 5)
 	for step in phase.steps:
-		var row := Look.label("", 15)
+		var row := Look.label("", 17)
 		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_rows.add_child(row)

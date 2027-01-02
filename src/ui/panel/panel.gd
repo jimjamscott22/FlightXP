@@ -122,33 +122,33 @@ func _build_gauges() -> Container:
 	attitude.style = Gauge.Style.ATTITUDE
 	var altimeter := _dial("altitude_ft", "ALTITUDE", Vector2(0, 5000), 500, "x100 ft", 100)
 	altimeter.label_every = 2
-	var rpm := _dial("rpm", "RPM", Vector2(0, 3000), 500, "x 100", 100)
+	var rpm := _dial("rpm", "RPM", Vector2(0, 3000), 500, "x100", 100)
 	rpm.green = Vector2(2100, 2700)
 	rpm.red_line = 2700
 	rpm.smoothing = 0.05
 	var oil_pressure := _dial("oil_pressure_psi", "OIL PRESS", Vector2(0, 120), 20, "psi")
 	oil_pressure.green = Vector2(50, 90)
 	oil_pressure.red_line = 20
-	var oil_temp := _dial("oil_temp_f", "OIL TEMP", Vector2(50, 250), 50, "deg F")
+	var oil_temp := _dial("oil_temp_f", "OIL TEMP", Vector2(50, 250), 50, "°F")
 	oil_temp.green = Vector2(100, 245)
 	oil_temp.red_line = 245
 	var vacuum := _dial("vacuum_inhg", "VACUUM", Vector2(0, 8), 1, "in Hg")
 	vacuum.green = Vector2(4.5, 5.5)
 	var turn := Gauge.new("turn_rate_dps", "TURN")
 	turn.style = Gauge.Style.TURN
-	var heading := Gauge.new("heading_deg", "HEADING")
+	var heading := Gauge.new("heading_deg", "HDG")
 	heading.style = Gauge.Style.HEADING
-	var climb := _dial("vertical_speed_fpm", "CLIMB", Vector2(-2000, 2000), 500, "x100 fpm", 100)
+	var climb := _dial("vertical_speed_fpm", "CLIMB", Vector2(-2000, 2000), 500, "x100", 100)
 	climb.label_every = 2
 	climb.start_angle = 40
 	climb.sweep = 280
 	climb.title_at = Vector2(0.52, -0.06)
-	climb.unit_at = Vector2(0.52, 0.18)
-	var flow := _dial("fuel_flow_gph", "FUEL FLOW", Vector2(0, 20), 5, "gal/hour")
+	climb.unit_at = Vector2(0.52, 0.2)
+	var flow := _dial("fuel_flow_gph", "FLOW", Vector2(0, 20), 5, "gph")
 	flow.green = Vector2(0, 12)
-	var fuel_left := _dial("fuel_left_gauge", "FUEL LEFT", Vector2(0, 30), 10, "gallons")
+	var fuel_left := _dial("fuel_left_gauge", "L FUEL", Vector2(0, 30), 10, "gal")
 	fuel_left.red_line = 0
-	var fuel_right := _dial("fuel_right_gauge", "FUEL RIGHT", Vector2(0, 30), 10, "gallons")
+	var fuel_right := _dial("fuel_right_gauge", "R FUEL", Vector2(0, 30), 10, "gal")
 	fuel_right.red_line = 0
 	var amps := _dial("ammeter_a", "AMPS", Vector2(-60, 60), 20)
 	for gauge: Gauge in [airspeed, attitude, altimeter, rpm, oil_pressure, oil_temp, vacuum,
@@ -165,7 +165,8 @@ func _build_switches() -> Container:
 			["nav_light", "NAV"], ["strobe", "STROBE"]]:
 		_add(PanelSwitch.new(entry[0], entry[1]), row)
 	_add(PanelSwitch.new("fuel_shutoff_in", "SHUTOFF", ["IN", "OUT"]), row)
-	_add(PanelSwitch.new("parking_brake", "PARK BRAKE", ["SET", "OFF"]), row)
+	var brake := _add(PanelSwitch.new("parking_brake", "PARK BRAKE", ["SET", "OFF"]), row)
+	brake.custom_minimum_size.x = 90  # the longest name
 	_add(PanelSwitch.new("belts_fastened", "BELTS", ["ON", "OFF"]), row)
 	return row
 

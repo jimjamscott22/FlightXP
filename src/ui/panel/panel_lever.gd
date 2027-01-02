@@ -70,7 +70,16 @@ func _draw_body() -> void:
 	var at := remap(float(value) if value != null else low, low, high, track.position.x, track.end.x)
 	draw_circle(Vector2(at, middle), 9, Look.INK)
 	draw_circle(Vector2(at, middle), 7, knob)
+
+
+## The two ends are named in the bottom corners.
+func words() -> Array[Words]:
 	var font := get_theme_default_font()
-	var base := size.y - 5
-	draw_string(font, Vector2(8, base), low_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Look.MUTED)
-	draw_string(font, Vector2(8, base), high_text, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 16, 11, Look.MUTED)
+	var low_end := Words.new(low_text, Vector2(0, size.y - 9), 13, Look.MUTED)
+	var high_end := Words.new(high_text, low_end.at, 13, Look.MUTED)
+	low_end.at.x = 8 + low_end.box(font).size.x / 2.0
+	high_end.at.x = size.x - 8 - high_end.box(font).size.x / 2.0
+	var all := super()
+	all.append(low_end)
+	all.append(high_end)
+	return all

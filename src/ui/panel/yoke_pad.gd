@@ -59,4 +59,10 @@ func _draw_body() -> void:
 	draw_line(Vector2(body.position.x, center.y), Vector2(body.end.x, center.y), Look.PANEL, 1)
 	var at := center + Vector2(roll, pitch) * _reach()
 	draw_circle(at, 11, Look.AMBER)
-	Look.text_centered(self, "BACK", Vector2(center.x, body.end.y - 7), 10, Look.MUTED)
+
+
+func words() -> Array[Words]:
+	var body := body_rect()
+	var all := super()
+	all.append(Words.new("BACK", Vector2(body.get_center().x, body.end.y - 8), 14, Look.MUTED))
+	return all

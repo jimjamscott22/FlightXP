@@ -41,9 +41,18 @@ func _use(event: InputEvent) -> void:
 
 func _draw_body() -> void:
 	draw_rect(body_rect(), Look.FACE)
+	for option: Variant in options:
+		if _chosen(option):
+			draw_rect(option_rect(option).grow(-2), Look.AMBER)
+
+
+func _chosen(option: Variant) -> bool:
+	return value != null and option == value
+
+
+func words() -> Array[Words]:
+	var all := super()
 	for i in options.size():
-		var rect := option_rect(options[i])
-		var chosen: bool = value != null and options[i] == value
-		if chosen:
-			draw_rect(rect.grow(-2), Look.AMBER)
-		Look.text_centered(self, names[i], rect.get_center(), 12, Look.INK if chosen else Look.CREAM)
+		all.append(Words.new(names[i], option_rect(options[i]).get_center(), 14,
+				Look.INK if _chosen(options[i]) else Look.CREAM))
+	return all
