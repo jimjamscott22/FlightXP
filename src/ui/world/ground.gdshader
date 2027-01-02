@@ -14,6 +14,8 @@ uniform vec2 runway;                  // length, half width
 uniform vec3 grass : source_color;
 uniform vec3 water : source_color;
 uniform vec3 paint : source_color;
+uniform sampler2D shadows : filter_linear_mipmap, repeat_disable;
+uniform vec4 shadow_area;             // west, south, wide, deep (meters)
 
 varying vec3 at;
 
@@ -54,5 +56,7 @@ void fragment() {
 			color = mix(color, paint, dash);
 		}
 	}
+	// The mask's edges are empty, so ground beyond it reads as sunlit.
+	color *= 1.0 - 0.35 * texture(shadows, (point - shadow_area.xy) / shadow_area.zw).r;
 	ALBEDO = color;
 }

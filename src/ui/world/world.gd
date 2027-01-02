@@ -14,6 +14,7 @@ const MARKER_OUT := 1.5  ## from the pavement to a marker
 const MARKER_SIZE := Vector3(0.4, 0.9, 0.4)
 const HAZE_FROM := 500.0  ## nearer than this is perfectly clear, in meters
 const HAZE_TO := 14000.0  ## and from here on it's as thick as it gets
+const SUN_DEG := Vector3(-50.0, -35.0, 0.0)  ## how high the sun is, and from where
 const HAZE_MOST := 0.85  ## far things fade, but don't quite vanish
 const SEGMENTS: Dictionary[String, String] = {"0": "abcdef", "2": "abged", "7": "abc", "9": "abcdfg"}
 
@@ -91,7 +92,7 @@ func _build_sky() -> void:
 	holder.environment = environment
 	add_child(holder)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-50.0, -35.0, 0.0)
+	sun.rotation_degrees = SUN_DEG
 	sun.light_energy = 0.75
 	add_child(sun)
 
@@ -109,6 +110,11 @@ func _build_ground(world: Dictionary) -> void:
 			["runway", Vector2(runway_length, half_width)], ["grass", Look.GRASS],
 			["water", Color("#4f93b8")], ["paint", Look.CREAM]]:
 		material.set_shader_parameter(entry[0], entry[1])
+	var sunlight := Basis.from_euler(SUN_DEG * PI / 180.0) * Vector3.FORWARD
+	var shadows := Shadows.cast(Scenery.parts(world), sunlight)
+	material.set_shader_parameter("shadows", ImageTexture.create_from_image(shadows.image))
+	material.set_shader_parameter("shadow_area",
+			Vector4(shadows.area.position.x, shadows.area.position.y, shadows.area.size.x, shadows.area.size.y))
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(60000.0, 60000.0)
 	plane.subdivide_width = 60
