@@ -166,45 +166,35 @@ func _number(text: String, east: float, heading: float) -> Array[Vector4]:
 	return marks
 
 
+## Draws the solid parts. Where they stand and how big they are is Scenery's job.
 func _build_landmarks(world: Dictionary) -> void:
-	var random := RandomNumberGenerator.new()
-	random.seed = 1981
-	var landmarks: Dictionary = world.landmarks
-	var town: Dictionary = landmarks.town
 	var walls: Array[Color] = [Look.CREAM, Color("#c8a98a"), Color("#a9b4bd"), Color("#d8c27a")]
-	for row in 5:
-		for column in 5:
-			if random.randf() < 0.2:
-				continue
-			var spot: Vector2 = Vector2(town.east_m, town.north_m) + Vector2(column - 2, row - 2) * town.size_m / 5.0 \
-					+ Vector2(random.randf_range(-20, 20), random.randf_range(-20, 20))
-			var size := Vector3(random.randf_range(18, 40), random.randf_range(8, 16), random.randf_range(18, 40))
-			_box(spot, size, walls[random.randi() % walls.size()])
-			_box(spot, Vector3(size.x + 2, 2.5, size.z + 2), Look.RED.darkened(0.15), size.y)
-	var pad: Dictionary = world.pad
-	var hangar := Vector2(pad.east_m - 5.0, pad.north_m - 60.0)  # out of the forward view
-	_box(hangar, Vector3(30, 9, 22), Color("#a9b4bd"))
-	_box(hangar, Vector3(32, 1.5, 24), Look.RED, 9.0)
-	var tower: Dictionary = landmarks.water_tower
-	var base := Vector2(tower.east_m, tower.north_m)
-	for leg: Vector2 in [Vector2(-5, -5), Vector2(5, -5), Vector2(-5, 5), Vector2(5, 5)]:
-		_box(base + leg, Vector3(1.2, tower.height_m, 1.2), Look.CREAM.darkened(0.2))
-	var tank := SphereMesh.new()
-	tank.radius = 9.0
-	tank.height = 14.0
-	_place(tank, base, tower.height_m - 1.0, Look.CREAM)
-	# Clumps of trees: something with a known height, to judge a landing by.
-	var pine := CylinderMesh.new()
-	pine.top_radius = 0.0
-	pine.bottom_radius = 4.0
-	pine.height = 11.0
-	pine.radial_segments = 6
-	var clumps: Array[Vector2] = [Vector2(-300, 340), Vector2(700, 480), Vector2(1300, -420), Vector2(2400, 300),
-			Vector2(-1100, -500), Vector2(300, -900), Vector2(-1900, 900), Vector2(1800, 1100)]
-	for clump in clumps:
-		for i in 14:
-			_place(pine, clump + Vector2(random.randf_range(-70, 70), random.randf_range(-50, 50)),
-					0.0, Color("#3f6b3a"))
+	var paints: Dictionary[String, Color] = {
+		"roof": Look.RED.darkened(0.15), "hangar": Color("#a9b4bd"), "hangar_roof": Look.RED,
+		"leg": Look.CREAM.darkened(0.2), "tank": Look.CREAM, "tree": Color("#3f6b3a"),
+	}
+	for part in Scenery.parts(world):
+		var color: Color = walls[part.tint] if part.kind == "wall" else paints[part.kind]
+		_place(_mesh_for(part), Vector2(part.east, part.north), part.base, color)
+
+
+func _mesh_for(part: Scenery.Part) -> PrimitiveMesh:
+	match part.shape:
+		Scenery.Shape.CONE:
+			var cone := CylinderMesh.new()
+			cone.top_radius = 0.0
+			cone.bottom_radius = part.size.x / 2.0
+			cone.height = part.size.y
+			cone.radial_segments = 6
+			return cone
+		Scenery.Shape.BALL:
+			var ball := SphereMesh.new()
+			ball.radius = part.size.x / 2.0
+			ball.height = part.size.y
+			return ball
+	var box := BoxMesh.new()
+	box.size = part.size
+	return box
 
 
 ## Low posts along the runway: something close and of one size, to judge the height
@@ -230,13 +220,7 @@ func _build_markers(world: Dictionary) -> void:
 	add_child(drawn)
 
 
-## A box standing on the ground (or on `base` meters). spot is (east, north).
-func _box(spot: Vector2, size: Vector3, color: Color, base := 0.0) -> void:
-	var box := BoxMesh.new()
-	box.size = size
-	_place(box, spot, base, color)
-
-
+## Stands a mesh on the ground (or on `base` meters). spot is (east, north).
 func _place(mesh: PrimitiveMesh, spot: Vector2, base: float, color: Color) -> void:
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
