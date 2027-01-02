@@ -84,3 +84,23 @@ func test_markers_are_in_view_on_the_runway() -> void:
 	holder.queue_free()
 	await _tree().process_frame
 	done()
+
+
+## Haze fades far things into the horizon, which helps in judging distance.
+func test_far_things_haze_into_the_horizon() -> void:
+	var world: World = (load("res://src/ui/world/world.tscn") as PackedScene).instantiate()
+	_tree().root.add_child(world)
+	await _tree().process_frame
+	var holder := world.find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment
+	var environment := holder.environment
+	check(environment.fog_enabled and environment.fog_mode == Environment.FOG_MODE_DEPTH, "haze by distance")
+	var sky := environment.sky.sky_material as ProceduralSkyMaterial
+	check(environment.fog_light_color.is_equal_approx(sky.sky_horizon_color), "it meets the sky")
+	check(environment.fog_sky_affect == 0.0, "and leaves the sky alone")
+	check(sky.ground_bottom_color.is_equal_approx(sky.sky_horizon_color),
+			"nothing darker shows past the far edge of the ground")
+	check(environment.fog_depth_begin >= 300.0, "the ground being landed on stays clear")
+	check(environment.fog_density < 1.0, "landmarks never vanish altogether")
+	world.queue_free()
+	await _tree().process_frame
+	done()

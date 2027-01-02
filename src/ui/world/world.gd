@@ -12,6 +12,9 @@ const GLANCE_DOWN := 3.0  ## degrees the head tips, to keep the runway in view
 const MARKER_GAP := 60.0  ## the most between two edge markers, in meters
 const MARKER_OUT := 1.5  ## from the pavement to a marker
 const MARKER_SIZE := Vector3(0.4, 0.9, 0.4)
+const HAZE_FROM := 500.0  ## nearer than this is perfectly clear, in meters
+const HAZE_TO := 14000.0  ## and from here on it's as thick as it gets
+const HAZE_MOST := 0.85  ## far things fade, but don't quite vanish
 const SEGMENTS: Dictionary[String, String] = {"0": "abcdef", "2": "abged", "7": "abc", "9": "abcdfg"}
 
 var camera := Camera3D.new()
@@ -65,7 +68,8 @@ func _build_sky() -> void:
 	sky_material.sky_top_color = Look.SKY.darkened(0.12)
 	sky_material.sky_horizon_color = Look.SKY_LOW
 	sky_material.ground_horizon_color = Look.SKY_LOW
-	sky_material.ground_bottom_color = Look.GRASS.darkened(0.3)
+	# Only seen past the far edge of the ground, where it has to match the haze.
+	sky_material.ground_bottom_color = Look.SKY_LOW
 	sky_material.sun_angle_max = 0.0
 	var sky := Sky.new()
 	sky.sky_material = sky_material
@@ -75,6 +79,14 @@ func _build_sky() -> void:
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.ambient_light_color = Color.WHITE
 	environment.ambient_light_energy = 0.55
+	# Distance haze, in the horizon's colour so the ground runs into the sky.
+	environment.fog_enabled = true
+	environment.fog_mode = Environment.FOG_MODE_DEPTH
+	environment.fog_light_color = Look.SKY_LOW
+	environment.fog_sky_affect = 0.0
+	environment.fog_depth_begin = HAZE_FROM
+	environment.fog_depth_end = HAZE_TO
+	environment.fog_density = HAZE_MOST
 	var holder := WorldEnvironment.new()
 	holder.environment = environment
 	add_child(holder)
