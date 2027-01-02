@@ -75,3 +75,70 @@ func test_clear_air_and_the_airport_are_safe() -> void:
 		sim.state.on_ground = true
 		check(_crash(sim.state) == "", "parked at %s" % spot)
 	done()
+
+
+func test_a_pitched_roof_is_solid_only_under_its_slopes() -> void:
+	# 20 m east to west, 4 m from eaves to ridge, 30 m north to south.
+	var roof := Scenery.Part.new(Scenery.Shape.GABLE, "roof", "a building", Vector2.ZERO, 10.0, Vector3(20, 4, 30))
+	check(roof.holds(Vector3(0, 13.5, 0)), "under the ridge")  # (east, height, north)
+	check(roof.holds(Vector3(9, 10.2, 0)), "low by the eaves")
+	check(not roof.holds(Vector3(9, 13, 0)), "but not above the slope")
+	check(roof.holds(Vector3(0, 13.5, 14)), "the ridge runs the whole length")
+	roof.along_east = true
+	check(roof.holds(Vector3(9, 13.5, 0)), "turned, the ridge runs east")
+	check(not roof.holds(Vector3(0, 13, 14)), "and it slopes away to the north")
+	done()
+
+
+func test_every_building_has_a_pitched_roof() -> void:
+	var walls: Array[Scenery.Part] = []
+	var roofs: Array[Scenery.Part] = []
+	for part in Scenery.parts(WorldData.load_world()):
+		if part.kind in ["wall", "hangar"]:
+			walls.append(part)
+		elif part.kind in ["roof", "hangar_roof"]:
+			roofs.append(part)
+	check(walls.size() > 10 and walls.size() == roofs.size(), "a roof for each: %d, %d" % [walls.size(), roofs.size()])
+	for i in mini(walls.size(), roofs.size()):
+		check(roofs[i].shape == Scenery.Shape.GABLE and roofs[i].base == walls[i].size.y, "sloped, on the walls")
+	done()
+
+
+func test_trees_have_a_trunk_under_their_branches() -> void:
+	var parts := Scenery.parts(WorldData.load_world())
+	var trunks := parts.filter(func(part: Scenery.Part) -> bool: return part.kind == "trunk")
+	check(trunks.size() > 100, "trunks: %d" % trunks.size())
+	var top := 0.0
+	for part in parts:
+		if part.kind in ["trunk", "tree"]:
+			top = maxf(top, part.base + part.size.y)
+	near(top, 11.0, 0.001, "still the known height to judge a landing by")
+	if not trunks.is_empty():
+		var trunk: Scenery.Part = trunks[0]
+		check(_crash(_at(trunk.east, trunk.north, 1.0)).contains("trees"), "the trunk is solid")
+		var beside := Vector3(trunk.east + 2.5, 1.0, trunk.north)
+		check(not parts.any(func(part: Scenery.Part) -> bool: return part.holds(beside)),
+				"and there is room under the branches")
+	done()
+
+
+func test_buildings_have_windows_and_the_hangar_a_door() -> void:
+	var world: World = (load("res://src/ui/world/world.tscn") as PackedScene).instantiate()
+	_tree().root.add_child(world)
+	await _tree().process_frame
+	var styles := {0: 0, 2: 0}
+	for node: Node in world.get_children():
+		var drawn := node as MeshInstance3D
+		var material := drawn.material_override as ShaderMaterial if drawn != null else null
+		if material == null or drawn.mesh is PlaneMesh:
+			continue
+		var style: int = material.get_shader_parameter("style")
+		if styles.has(style):
+			styles[style] += 1
+	var walls := Scenery.parts(WorldData.load_world()).filter(
+			func(part: Scenery.Part) -> bool: return part.kind == "wall").size()
+	check(styles[0] == walls, "windows on every building: %d of %d" % [styles[0], walls])
+	check(styles[2] == 1, "a door on the hangar")
+	world.queue_free()
+	await _tree().process_frame
+	done()

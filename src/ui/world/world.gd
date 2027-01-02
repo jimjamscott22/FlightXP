@@ -186,14 +186,43 @@ func _number(text: String, east: float, heading: float) -> Array[Vector4]:
 
 ## Draws the solid parts. Where they stand and how big they are is Scenery's job.
 func _build_landmarks(world: Dictionary) -> void:
-	var walls: Array[Color] = [Look.CREAM, Color("#c8a98a"), Color("#a9b4bd"), Color("#d8c27a")]
-	var paints: Dictionary[String, Color] = {
-		"roof": Look.RED.darkened(0.15), "hangar": Color("#a9b4bd"), "hangar_roof": Look.RED,
-		"leg": Look.CREAM.darkened(0.2), "tank": Look.CREAM, "tree": Color("#3f6b3a"),
-	}
 	for part in Scenery.parts(world):
-		var color: Color = walls[part.tint] if part.kind == "wall" else paints[part.kind]
-		_place(_mesh_for(part), Vector2(part.east, part.north), part.base, color)
+		var drawn := _place(_mesh_for(part), Vector2(part.east, part.north), part.base, _material_for(part))
+		if part.shape == Scenery.Shape.GABLE and part.along_east:
+			drawn.rotation.y = PI / 2.0
+
+
+func _material_for(part: Scenery.Part) -> Material:
+	var walls: Array[Color] = [Look.CREAM, Color("#c8a98a"), Color("#a9b4bd"), Color("#d8c27a")]
+	var greens: Array[Color] = [Color("#3f6b3a"), Color("#35603a"), Color("#4a7a3c")]
+	var steel := Color("#a9b4bd")
+	match part.kind:
+		"wall":
+			return _building(0, walls[part.tint], part.size)
+		"hangar":
+			return _building(2, steel, part.size)
+		"roof":
+			return _building(1, Look.RED.darkened(0.15), part.size, walls[part.tint])
+		"hangar_roof":
+			return _building(1, Look.RED, part.size, steel)
+	var paints: Dictionary[String, Color] = {
+		"leg": Look.CREAM.darkened(0.2), "tank": Look.CREAM,
+		"trunk": Color("#6b4a32"), "tree": greens[part.tint],
+	}
+	var material := StandardMaterial3D.new()
+	material.albedo_color = paints[part.kind]
+	material.roughness = 1.0
+	return material
+
+
+## Walls (style 0), a roof (1) or the hangar's walls (2). `trim` paints gable ends.
+func _building(style: int, paint: Color, size: Vector3, trim := Color.WHITE) -> ShaderMaterial:
+	var material := ShaderMaterial.new()
+	material.shader = load("res://src/ui/world/building.gdshader")
+	for entry: Array in [["style", style], ["paint", paint], ["trim", trim], ["size", size],
+			["glass", Color("#34424f")], ["wood", Color("#5b4634")]]:
+		material.set_shader_parameter(entry[0], entry[1])
+	return material
 
 
 func _mesh_for(part: Scenery.Part) -> PrimitiveMesh:
@@ -205,6 +234,11 @@ func _mesh_for(part: Scenery.Part) -> PrimitiveMesh:
 			cone.height = part.size.y
 			cone.radial_segments = 6
 			return cone
+		Scenery.Shape.GABLE:
+			var prism := PrismMesh.new()
+			# A prism's ridge runs along its depth; one that runs east is turned after.
+			prism.size = Vector3(part.size.z, part.size.y, part.size.x) if part.along_east else part.size
+			return prism
 		Scenery.Shape.BALL:
 			var ball := SphereMesh.new()
 			ball.radius = part.size.x / 2.0
@@ -239,13 +273,11 @@ func _build_markers(world: Dictionary) -> void:
 
 
 ## Stands a mesh on the ground (or on `base` meters). spot is (east, north).
-func _place(mesh: PrimitiveMesh, spot: Vector2, base: float, color: Color) -> void:
+func _place(mesh: PrimitiveMesh, spot: Vector2, base: float, material: Material) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
 	instance.mesh = mesh
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 1.0
 	instance.material_override = material
 	var height: float = mesh.get_aabb().size.y
 	instance.position = Vector3(spot.x, base + height / 2.0, -spot.y)
 	add_child(instance)
+	return instance

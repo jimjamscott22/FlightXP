@@ -71,3 +71,10 @@ func test_the_ground_shows_every_building_and_tree_its_shadow() -> void:
 	world.queue_free()
 	await _tree().process_frame
 	done()
+
+
+func test_a_pitched_roof_throws_its_ridge_shadow() -> void:
+	var shadows := _cast_one(Scenery.Shape.GABLE, Vector2.ZERO, 0.0, Vector3(10, 10, 10))
+	check(shadows.at(8, 0) > 0.9, "under the ridge's shadow")
+	check(shadows.at(13, 0) < 0.1, "shorter than a box's would be")
+	done()
