@@ -16,6 +16,25 @@ var highlighted := false
 var _pulse := 0.0
 
 
+## A piece of writing on a widget, centred on a point.
+class Words:
+	var text: String
+	var at: Vector2
+	var px: int
+	var color: Color
+
+	func _init(a_text: String, a_point: Vector2, a_size: int, a_color: Color) -> void:
+		text = a_text
+		at = a_point
+		px = a_size
+		color = a_color
+
+	## The box its capitals and figures fill.
+	func box(font: Font) -> Rect2:
+		var area := Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x, px * 0.72)
+		return Rect2(at - area / 2.0, area)
+
+
 func _init(for_key := "", with_title := "", min_size := Vector2(64, 60)) -> void:
 	key = for_key
 	title = with_title
@@ -40,6 +59,16 @@ func set_highlighted(on: bool) -> void:
 ## Where the moving part is, below the title.
 func body_rect() -> Rect2:
 	return Rect2(4, TITLE_HEIGHT + 2, size.x - 8, size.y - TITLE_HEIGHT - 6)
+
+
+## Everything written on it, so the layout can be checked without drawing.
+func words() -> Array[Words]:
+	return [Words.new(title, Vector2(size.x / 2.0, TITLE_HEIGHT / 2.0 + 1), 14, Look.CREAM)]
+
+
+func _write() -> void:
+	for word in words():
+		Look.text_centered(self, word.text, word.at, word.px, word.color)
 
 
 ## Lets go of anything held down. Called when the window loses focus.
@@ -71,8 +100,8 @@ func _use(_event: InputEvent) -> void:
 func _draw() -> void:
 	var frame := Rect2(Vector2.ZERO, size)
 	draw_style_box(Look.box(Look.PANEL_DARK, Look.EDGE, 1, 4, 0), frame)
-	Look.text_centered(self, title, Vector2(size.x / 2.0, TITLE_HEIGHT / 2.0 + 1), 12, Look.CREAM)
 	_draw_body()
+	_write()
 	draw_highlight(self, frame, highlighted, _pulse)
 
 

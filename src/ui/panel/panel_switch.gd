@@ -27,5 +27,15 @@ func _draw_body() -> void:
 	var bottom := Rect2(body.position + Vector2(0, half.y), half)
 	draw_rect(body, Look.FACE)
 	draw_rect((top if is_on else bottom).grow(-2), Look.AMBER if is_on else Look.MUTED)
-	Look.text_centered(self, on_text, top.get_center(), 12, Look.INK if is_on else Look.MUTED)
-	Look.text_centered(self, off_text, bottom.get_center(), 12, Look.MUTED if is_on else Look.INK)
+
+
+func words() -> Array[Words]:
+	var is_on := bool(value)
+	var body := body_rect()
+	var x := body.get_center().x
+	var all := super()
+	all.append(Words.new(on_text, Vector2(x, body.position.y + body.size.y * 0.25), 14,
+			Look.INK if is_on else Look.MUTED))
+	all.append(Words.new(off_text, Vector2(x, body.position.y + body.size.y * 0.75), 14,
+			Look.MUTED if is_on else Look.INK))
+	return all

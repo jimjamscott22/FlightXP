@@ -207,3 +207,75 @@ func test_the_next_step_has_its_own_colour() -> void:
 			check(not colour.is_equal_approx(other), "not a colour that means something else: %s" % colour)
 	await _close()
 	done()
+
+
+func _panel_widgets() -> Array[PanelWidget]:
+	var found: Array[PanelWidget] = []
+	for key in _flight.panel.widget_keys():
+		var widget := _flight.panel.widget_for(key) as PanelWidget
+		if widget != null and widget not in found:  # the yoke is listed twice
+			found.append(widget)
+	return found
+
+
+func test_panel_writing_is_big_enough_to_read() -> void:
+	await _open()
+	var small: Array[String] = []
+	for widget in _panel_widgets():
+		# Names of controls and their positions are read most; dial markings can be smaller.
+		var least := 12 if widget is Gauge or widget is PanelLever else 14
+		for word in widget.words():
+			if word.text != "" and word.px < least:
+				small.append("%s '%s' %d" % [widget.key, word.text, word.px])
+	check(small.is_empty(), "%d too small, such as %s" % [small.size(), small.slice(0, 5)])
+	for free: bool in [false, true]:
+		if free:
+			_flight.begin_free()
+			await _frames(3)
+		for node: Node in _flight.panel.find_children("*", "Label", true, false):
+			var label := node as Label
+			var px := label.get_theme_font_size("font_size")
+			check(px >= 15, "checklist '%s' is %d" % [label.text, px])
+	await _close()
+	done()
+
+
+func test_panel_writing_fits_and_stays_apart() -> void:
+	await _open()
+	var font := _flight.panel.get_theme_default_font()
+	var wrong: Dictionary[String, bool] = {}
+	for widget in _panel_widgets():
+		var gauge := widget as Gauge
+		# The heading card turns, so its letters are checked all the way round.
+		var turns := range(0, 360, 5) if gauge != null and gauge.style == Gauge.Style.HEADING else [null]
+		for turn: Variant in turns:
+			if turn != null:
+				gauge._shown = float(turn)
+			var words := widget.words().filter(func(word: PanelWidget.Words) -> bool: return word.text != "")
+			for i in words.size():
+				var box: Rect2 = words[i].box(font)
+				var inside := Rect2(Vector2.ZERO, widget.size).grow(-1).encloses(box)
+				if gauge != null:  # a round face, not a rectangle
+					for corner: Vector2 in [box.position, box.end,
+							Vector2(box.end.x, box.position.y), Vector2(box.position.x, box.end.y)]:
+						inside = inside and corner.distance_to(widget.size / 2.0) <= gauge.face_radius() + 2.0
+				if not inside:
+					wrong["%s '%s' runs off" % [widget.key, words[i].text]] = true
+				for j in range(i + 1, words.size()):
+					if box.intersects(words[j].box(font)):
+						wrong["%s '%s' hits '%s'" % [widget.key, words[i].text, words[j].text]] = true
+	check(wrong.is_empty(), "%d: %s" % [wrong.size(), wrong.keys()])
+	await _close()
+	done()
+
+
+## Nobody scrolls a list of keys in mid-air.
+func test_free_flight_keys_all_show() -> void:
+	await _open()
+	_flight.begin_free()
+	await _frames(3)
+	var list := _flight.panel._checklist
+	check(list._rows.size.y <= list._scroll.size.y,
+			"the list is %d px in a %d px space" % [list._rows.size.y, list._scroll.size.y])
+	await _close()
+	done()
